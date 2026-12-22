@@ -7,13 +7,13 @@ Each milestone ends with something you can try, and one or more git commits. We 
 
 ## M1. The owl in the real taskbar
 
-- [ ] Set up the project: git, `package.json`, `.gitignore`, short README, Electron
-- [ ] Move the drawings from the mockup into `src/ui/pixels.js`, with a test
-- [ ] Generate the three tray icons from the grid, in sizes for normal and high-resolution screens
-- [ ] Show the tray icon, with Open and Quit on right-click
-- [ ] Open an empty panel above the clock on click, and hide it when clicking elsewhere
-- [ ] Keep window positions and Windows details in `platform.js`
-- [ ] Allow only one running copy
+- [x] Set up the project: git, `package.json`, `.gitignore`, short README, Electron
+- [x] Move the drawings from the mockup into `src/ui/pixels.js`, with a test
+- [x] Draw the three tray icons from the grid at the exact size the screen needs
+- [x] Show the tray icon, with Open and Quit on right-click
+- [x] Open an empty panel above the clock on click, and hide it when clicking elsewhere
+- [x] Keep window positions and Windows details in `platform.js`
+- [x] Allow only one running copy
 
 **Check:** the owl looks right next to your clock, and the panel opens in the right place. (F6, F7)
 

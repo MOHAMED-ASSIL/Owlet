@@ -1,0 +1,25 @@
+# Pip
+
+A tiny pixel owl that sits on your Windows taskbar and studies with you. **Work in progress.**
+
+## Run from source
+
+You need Windows 10 or 11 and [Node.js](https://nodejs.org) (version 22 or newer).
+
+```
+npm install
+npm start
+```
+
+A small grey owl appears next to the clock. If you do not see it, click the **^** arrow near the clock and drag the owl out.
+
+- **Click** the owl to open or close the panel.
+- **Right-click** it for Open and Quit.
+
+## Test
+
+```
+npm test
+```
+
+The documents in `docs/` describe what Pip does, how it is built and what comes next.

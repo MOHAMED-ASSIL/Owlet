@@ -1,0 +1,6 @@
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #12141f; color: #fff1d6; font: 13px/1.5 "Cascadia Mono", Consolas, monospace; user-select: none; }
+canvas { display: block; width: 288px; height: 136px; image-rendering: pixelated; }
+main { padding: 12px 14px; }
+p { margin: 0; }
+.state { color: #cdbcff; }
