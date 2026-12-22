@@ -98,3 +98,8 @@ test('the branch and the panel each have their own story', () => {
   assert.ok(!panel({ mood: 'asleep' }).has(cloth));
   assert.ok(panel({ mood: 'cheer' }).has(cap) && !outside({ mood: 'cheer' }).has(cap));
 });
+
+test('the squirrel joins the celebration on the branch and leaves again', () => {
+  const there = f => draw({ mood: 'cheer', rounds: 1, f }).some(([, , color]) => color === '#d9713f');
+  assert.deepEqual([0, 6, 10, 16].map(there), [false, true, true, false]);
+});

@@ -129,6 +129,23 @@
     return guest ? [...p, ...visitor(guest, count, f)] : p;
   }
 
+  // --- A finished round: for once the squirrel is a friend. It runs in, they high five, dance, and it runs home. ---
+  const FRIEND_X = 55;
+  function celebration(f, holding) {
+    const dancing = f >= 7 && f < 13, sway = dancing ? [0, 1, 0, -1][Math.floor(f) % 4] : 0;
+    const p = [...(f < 7 ? art.confetti(f, W, TOP) : []), ...outlined(art.owl('cheer', OWL_X + sway, TOP - 17, f, holding))];
+    if (f < 2 || f >= 16) return p;
+    const x = f < 5 ? between(f, 2, 4.5, 70, FRIEND_X) : f < 13 ? FRIEND_X + sway : between(f, 13, 15.5, FRIEND_X, 70);
+    const running = f < 5 || f >= 13, up = running ? 0 : art.hop(dancing ? f + 1 : f); // together for the high five, in turns while dancing
+    p.push(...outlined(squirrel(x, TOP - 10 - up, { right: f >= 13 || (dancing && Math.floor(f) % 4 === 3), step: running && Math.floor(f * 2) % 2 })));
+    if (f >= 5 && f < 7) p.push(...outlined(stamp(['..y..', '.yyy.', 'yywyy', '.yyy.', '..y..'], 53, TOP - 15, { y: '#ffc53d', w: '#ffffff' })));
+    if (dancing) for (const [nx, start] of [[29, 7], [60, 8.5], [27, 10]]) { // music from the headphones
+      const t = f - start;
+      if (t >= 0 && t < 3) p.push(...outlined(stamp(['.nn', '.n.', 'nn.'], nx + Math.floor(t * 2) % 2, 7 - Math.floor(t * 2), { n: '#a78bfa' })));
+    }
+    return p;
+  }
+
   // Now and then, while studying, a leaf falls.
   function fallingLeaf(f) {
     const t = f % 100 - 60;
@@ -141,12 +158,13 @@
     const p = [...sign(time, swing, mood === 'cheer'), ...wood()];
     if (asleep) p.push(...pause(f, rounds));
     else {
-      if (mood === 'cheer') p.push(...art.confetti(f, W, TOP));
-      p.push(...books(rounds, art.dropHeight(mood, f)), ...outlined(art.owl(mood, OWL_X, TOP - 17, f, holding)));
+      p.push(...books(rounds, art.dropHeight(mood, f)));
+      if (mood !== 'cheer') p.push(...outlined(art.owl(mood, OWL_X, TOP - 17, f, holding)));
       if (mood === 'focus') p.push(...fallingLeaf(f));
       if (mood === 'break') p.push(...outlined(butterfly(16, 5, f)));
     }
     p.push(...leaves(asleep)); // in front, so the squirrel peeks out from behind them
+    if (mood === 'cheer') p.push(...celebration(f, holding)); // but now it comes forward
     return p.filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H);
   }
 

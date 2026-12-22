@@ -8,7 +8,7 @@ const format = require('./ui/format');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
 const NEAR = 24; // how close the mouse comes before the branch fades
-const CHEER_MS = 4550;
+const CHEER_MS = 5600;
 const FADE_MS = 260; // time for the owl to fade out before its window is hidden
 const session = createSession();
 let tray = null;

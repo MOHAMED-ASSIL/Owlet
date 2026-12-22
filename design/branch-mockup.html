@@ -74,7 +74,7 @@ document.getElementById('text').innerHTML = '<h1>The cell and its parts</h1>' + 
 draw();
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let half = false;
-  setInterval(() => { half = !half; const lively = s.mood === 'asleep' || s.mood === 'cheer'; if (half && !lively) return; f += lively ? .5 : 1; if (s.mood === 'cheer' && f >= 13) f = 0; draw(); }, 175);
+  setInterval(() => { half = !half; const lively = s.mood === 'asleep' || s.mood === 'cheer'; if (half && !lively) return; f += lively ? .5 : 1; if (s.mood === 'cheer' && f >= 16) f = 0; draw(); }, 175);
 }
 </script>
 </body>

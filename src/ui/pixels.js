@@ -71,7 +71,7 @@
 
   const SPINES = ['#ff6b6b', '#ffc53d', '#22b8a6', '#4aa8ff', '#ff9e4f'];
 
-  // --- A finished round, 13 frames (4.5 seconds): the new book drops in and the owl jumps for joy ---
+  // --- A finished round, 16 frames (5.6 seconds): the new book drops in and the owl jumps for joy ---
   const DROP = [14, 8, 3, 0, 2, 0]; // how high the new book is, frame by frame
   const dropHeight = (mood, f) => (mood === 'cheer' ? DROP[Math.floor(f)] || 0 : 0);
   const confetti = (f, w, h) => Array.from({ length: 14 }, (_, i) =>
@@ -80,7 +80,7 @@
   // In the panel, a graduation cap lands on the owl and is thrown in the air at the end.
   const CAP = ['......kk......', '...kkkkkkkk...', 'kkkkkkkkkkkkkk', '...nnnnnnnn..y', '...nnnnnnnn..y'];
   function cap(x, y, f) {
-    const up = hop(f) + (f < 4 ? Math.round((4 - f) * 5) : f > 9 ? Math.round((f - 9) * 6) : 0);
+    const up = hop(f) + (f < 4 ? Math.round((4 - f) * 5) : f > 12 ? Math.round((f - 12) * 6) : 0);
     return stamp(CAP, x + 3, y - 3 - up, { k: '#3d5196', n: '#2c3b73', y: '#ffc53d' });
   }
 
@@ -131,6 +131,6 @@
     return { pixels: p, w: x - 1, h: 5 };
   }
 
-  const api = { box, stamp, owl, confetti, dropHeight, Z, SPINES, propFor, icon, scene, text, SCENE_W: W, SCENE_H: H };
+  const api = { box, stamp, owl, hop, confetti, dropHeight, Z, SPINES, propFor, icon, scene, text, SCENE_W: W, SCENE_H: H };
   if (typeof module !== 'undefined') module.exports = api; else root.art = api;
 })(this);
