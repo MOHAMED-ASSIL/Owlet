@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-A small grey owl appears next to the clock. If you do not see it, click the **^** arrow near the clock and drag the owl out.
+The panel opens, and a small grey owl appears next to the clock. Windows often hides new icons: click the **^** arrow near the clock and drag the owl out next to it.
 
 - **Click** the owl to open or close the panel.
 - **Right-click** it for Open and Quit.

@@ -36,7 +36,7 @@ The motivation is a companion that wakes up when you work, a pile of books that 
 | F5 | A bar fills over 25 minutes of focus in a session. Each full bar counts as one round. Every session starts with an empty bar, and pauses and breaks do not count. |
 | | **Tray icon** |
 | F6 | The app shows an icon in the system tray that looks different when focusing, on break, and idle or paused. |
-| F7 | Clicking the icon opens or closes the panel. Right-clicking offers Open and Quit. Quit asks for confirmation if there is any focus time to lose. |
+| F7 | The panel opens when the app starts. Clicking the icon opens or closes it. Right-clicking offers Open and Quit. Quit asks for confirmation if there is any focus time to lose. |
 | F8 | Pointing at the icon during a session shows the state and time. |
 | | **Panel (Pip opened)** |
 | F9 | The panel shows Pip, the time, the bar, the round count, the subject, the controls and the mode. |
