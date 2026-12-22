@@ -38,7 +38,7 @@
     if (phase === 'break') return 'stretch, drink, look far away';
     if (phase === 'waiting') return 'press start when you are ready';
     if (phase === 'idle') return sessions.length ? 'well done! ready for another?' : '25 minutes earn a book';
-    if (paused) return 'dreaming of the next book';
+    if (paused) return 'taking a nap';
     const minutes = Math.max(1, Math.ceil((1 - progress) * 25 - 1e-6));
     return (minutes <= 3 ? 'almost there: ' + minutes + ' min' : minutes + ' min') + ' to the next book';
   }

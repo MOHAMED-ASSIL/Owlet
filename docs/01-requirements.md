@@ -48,7 +48,7 @@ The motivation is a companion that wakes up when you work, a row of books that s
 | F14 | When the mouse comes near, Owlet becomes almost invisible, and it returns when the mouse leaves. |
 | F15 | Owlet never takes keyboard focus. |
 | F16 | What Owlet holds depends on the subject: a calculator, a laptop, a flask, or a book by default. |
-| F18 | While paused, or while Pomodoro waits for the next start, the panel shows Owlet dreaming. On the branch, Owlet sleeps in a hammock and a squirrel comes looking for books. If there are books, it tries to steal one: Owlet opens its eyes, and the squirrel puts it back and runs away. If there are none, it finds nothing and leaves, and Owlet sleeps on. The round count never changes. |
+| F18 | While paused, or while Pomodoro waits for the next start, the panel simply shows Owlet asleep. On the branch, Owlet sleeps in a hammock and a squirrel comes looking for books. If there are books, it tries to steal one: Owlet opens its eyes, and the squirrel puts it back and runs away. If there are none, it finds nothing and leaves, and Owlet sleeps on. The round count never changes. |
 | | **Notifications** |
 | F17 | A Windows notification appears when a Pomodoro focus or break period ends, and when a round completes in stopwatch mode. |
 

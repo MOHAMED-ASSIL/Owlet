@@ -84,30 +84,6 @@
     return stamp(CAP, x + 3, y - 3 - up, { k: '#3d5196', n: '#2c3b73', y: '#ffc53d' });
   }
 
-  // --- Dreams: while the owl sleeps in the panel, a small cloud, 28x14, shows what it dreams of ---
-  const MINI = ['.#...#.', '#######', '#wk#wk#', '#ww#ww#', '###b###', '.#lll#.', '..b.b..'];
-  const DREAMS = [
-    t => [ // a superhero
-      ...[[3, 3, 3], [12, 11, 2], [22, 4, 4], [26, 9, 3]].flatMap(([x, y, v]) => box(((x - Math.floor(t * v)) % 28 + 28) % 28, y, 3, 1, '#7fa8e8')),
-      ...stamp(Math.floor(t) % 2 ? ['rrr.', 'rrrr', '.rrr', 'rr..'] : ['.rr.', 'rrrr', 'rrrr', '.rr.'], 6, 5 + Math.floor(t) % 2, { r: '#ff6b6b' }), ...stamp(MINI, 10, 3 + Math.floor(t) % 2)],
-    t => { // graduation day
-      const y = Math.floor(t) % 4 === 1 ? 1 : 0;
-      return [...Array.from({ length: 9 }, (_, i) => [1 + (i * 7) % 26, Math.floor(i * 5 + t) % 14, SPINES[i % 5]]),
-        ...stamp(MINI, 10, 6 - y), ...stamp(['...kkk...', 'kkkkkkkkk', '..kkkkk.y', '........y'], 9, 3 - y, { k: '#26304f', y: '#ffc53d' })];
-    },
-    t => [ // a trip to the moon
-      ...[[4, 3], [9, 11], [14, 2], [24, 11], [18, 8]].filter((_, i) => Math.floor(t + i) % 5).map(([x, y]) => [x, y, '#dfe7ff']), ...stamp(['.yyy.', 'yyyoy', 'yoyyy', '.yyy.'], 21, 2, { y: '#ffe9a8', o: '#eacb78' }),
-      ...stamp(['...r...', '..www..', '.wwwww.', '.wmmmw.', '.wmmmw.', '.wwwww.', 'rwwwwwr', 'r.....r', Math.floor(t) % 2 ? '..yyy..' : '...y...'], 1 + Math.floor(t * 0.7), 4 - Math.floor(t / 5), { r: '#ff6b6b', w: '#f1f3fa', m: '#a78bfa', y: '#ffc53d' })],
-  ];
-  function dream(f) {
-    const t = f % 24, which = Math.floor(f / 24) % DREAMS.length, small = [[28, 13, '#f1f3fa'], [30, 15, '#f1f3fa']];
-    if (t < 2) return small; // one dream ends, the next begins
-    const inside = (x, y) => y >= 0 && y < 14 && x >= 0 && x < 28 && !((x < 2 || x > 25) && (y < 2 || y > 11)) && !((x < 1 || x > 26) && (y < 4 || y > 9)) && !((x < 4 || x > 23) && (y < 1 || y > 12));
-    const deep = (x, y) => inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
-    const cloud = Array.from({ length: 28 * 14 }, (_, i) => [i % 28, Math.floor(i / 28)]).filter(([x, y]) => inside(x, y)).map(([x, y]) => [x, y, deep(x, y) ? '#3a5a9c' : '#f1f3fa']);
-    return [...small, ...cloud, ...DREAMS[which](t).filter(([x, y]) => deep(x, y))];
-  }
-
   // --- The panel's scene, 72x34: night while studying, sunrise during a break ---
   const W = 72, H = 34, GROUND = 28;
   const STARS = [[6, 4], [14, 9], [22, 3], [31, 7], [43, 2], [50, 7], [10, 15], [57, 14], [3, 11], [48, 13], [66, 12], [19, 16]];
@@ -140,7 +116,6 @@
     }
     p.push(...owl(mood, 26, GROUND - 17, f, holding));
     if (mood === 'cheer') p.push(...cap(26, GROUND - 17, f));
-    if (mood === 'asleep') p.push(...dream(f));
     return p.filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H);
   }
 

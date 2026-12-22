@@ -92,9 +92,9 @@ test('the squirrel comes back in disguise', () => {
 test('the branch and the panel each have their own story', () => {
   const colors = pixels => new Set(picture(pixels).values());
   const panel = options => colors(art.scene({ mood: 'focus', progress: 0.5, rounds: 1, f: 8, holding: 'book', ...options })), outside = options => colors(draw({ rounds: 1, f: 8, ...options }));
-  const fur = '#d9713f', cloth = '#ffd98a', cap = '#3d5196', dream = '#3a5a9c';
-  assert.ok(outside({ mood: 'asleep', f: 22 }).has(fur) && outside({ mood: 'asleep' }).has(cloth) && !outside({ mood: 'asleep' }).has(dream));
+  const fur = '#d9713f', cloth = '#ffd98a', cap = '#3d5196';
+  assert.ok(outside({ mood: 'asleep', f: 22 }).has(fur) && outside({ mood: 'asleep' }).has(cloth));
   for (let f = 0; f < branch.LOOP; f++) assert.ok(!panel({ mood: 'asleep', f }).has(fur));
-  assert.ok(panel({ mood: 'asleep' }).has(dream) && !panel({ mood: 'asleep' }).has(cloth));
+  assert.ok(!panel({ mood: 'asleep' }).has(cloth));
   assert.ok(panel({ mood: 'cheer' }).has(cap) && !outside({ mood: 'cheer' }).has(cap));
 });
