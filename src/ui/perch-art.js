@@ -1,132 +1,86 @@
-// The taskbar owl, painted as layered SVG: wood, feathers and light instead of pixels.
+// The taskbar owl: a clean cartoon logo with bold outlines and two-tone shading, drawn as SVG.
 // Drawn once. Moods and props are switched with CSS classes, so an idle owl costs almost nothing.
 (function (root) {
   const W = 300, H = 164, GROUND = 144;
-  // Small repeatable randomness, so the feathers look natural but never change between starts.
-  let seed = 7;
-  const rnd = (from, to) => { seed = (seed * 16807) % 2147483647; return from + (seed / 2147483647) * (to - from); };
-  const n = v => v.toFixed(1);
+  const INK = '#2a1a4a'; // outline of the owl and its things
+  const BARK = '#4b2814'; // outline of everything wooden
   const svg = (id, body) => `<svg id="${id}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${body}</svg>`;
-  const stops = list => list.map(([at, color, opacity = 1]) => `<stop offset="${at}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('');
-  const linear = (id, list, vertical = true) => `<linearGradient id="${id}" x1="0" y1="0" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">${stops(list)}</linearGradient>`;
-  const radial = (id, list, cx = 0.5, cy = 0.5, r = 0.5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`;
-
-  // Wood: stretched noise gives the grain, a color table turns it into timber.
-  const wood = (id, across, seedValue, [r, g, b]) => `<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="${across}" numOctaves="5" seed="${seedValue}" result="noise"/>
-    <feColorMatrix in="noise" values="1.9 0 0 0 -.45  1.9 0 0 0 -.45  1.9 0 0 0 -.45  0 0 0 0 1"/>
-    <feComponentTransfer><feFuncR type="table" tableValues="${r}"/><feFuncG type="table" tableValues="${g}"/><feFuncB type="table" tableValues="${b}"/></feComponentTransfer>
-    <feComposite in2="SourceGraphic" operator="in"/></filter>`;
-
-  const defs = `<defs>
-    ${wood('oak', '.012 .33', 4, ['.30 .47 .58 .50 .66', '.17 .29 .38 .32 .45', '.08 .15 .21 .17 .26'])}
-    ${wood('maple', '.010 .22', 11, ['.62 .80 .87 .78 .90', '.42 .59 .67 .57 .71', '.24 .37 .45 .35 .49'])}
-    ${wood('post', '.30 .012', 8, ['.28 .44 .54 .47 .60', '.16 .27 .35 .30 .40', '.08 .14 .19 .16 .23'])}
-    <filter id="soft" x="-.3" y="-.6" width="1.6" height="2.2"><feGaussianBlur stdDeviation="2.4"/></filter>
-    <filter id="downy" x="-.1" y="-.1" width="1.2" height="1.2"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
-    ${linear('lightTop', [[0, '#fff', .38], [.18, '#fff', .08], [.6, '#000', 0], [1, '#000', .42]])}
-    ${linear('roundPost', [[0, '#000', .45], [.35, '#fff', .16], [1, '#000', .5]], false)}
-    ${radial('body', [[0, '#b98a5c'], [.55, '#8f6440'], [1, '#4e3420']], .42, .35, .75)}
-    ${radial('belly', [[0, '#f4e4c8'], [.7, '#dcbd92'], [1, '#b08a5e', 0]], .5, .4, .6)}
-    ${linear('wing', [[0, '#7d5636'], [.6, '#5b3c25'], [1, '#38230f']])}
-    ${radial('disc', [[0, '#fff3dc'], [.6, '#e8cfa6'], [.9, '#b98f60'], [1, '#6b4a2e']])}
-    ${radial('iris', [[0, '#ffd35a'], [.55, '#f0a01f'], [.9, '#a85a08'], [1, '#3a1c02']], .45, .4, .6)}
-    ${linear('beak', [[0, '#f3c667'], [.5, '#c98d2e'], [1, '#6d4511']])}
-    ${linear('band', [[0, '#f07f74'], [.5, '#c9473f'], [1, '#7f241f']])}
-    ${radial('cup', [[0, '#ff9d90'], [.5, '#d2504a'], [1, '#7a221f']], .35, .3, .8)}
-    ${linear('paper', [[0, '#fffaf0'], [1, '#d9cbb0']])}
-    ${linear('metal', [[0, '#f3f5f8'], [.5, '#bcc3cd'], [1, '#7d8591']])}
-    ${linear('mug', [[0, '#e9f1f7'], [.4, '#a9c3d8'], [1, '#4f6f8a']], false)}
-    ${linear('dark', [[0, '#5a606e'], [1, '#23262e']])}
-    ${linear('glass', [[0, '#fff', .75], [.5, '#cfe8ee', .45], [1, '#8fb7c4', .75]], false)}
-  </defs>`;
+  const line = (d, color, width, more = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
 
   function scenery() {
-    let s = defs;
-    // shelf
-    s += `<ellipse cx="150" cy="160" rx="140" ry="4" fill="#000" opacity=".45" filter="url(#soft)"/>`;
-    s += `<rect x="6" y="${GROUND}" width="288" height="5" rx="1.5" fill="#fff" filter="url(#maple)"/><rect x="6" y="${GROUND}" width="288" height="5" rx="1.5" fill="#6b4020" opacity=".35"/>`;
-    s += `<rect x="6" y="${GROUND + 5}" width="288" height="11" rx="1.5" fill="#fff" filter="url(#oak)"/><rect x="6" y="${GROUND + 5}" width="288" height="11" rx="1.5" fill="url(#lightTop)"/>`;
-    s += `<path d="M6 ${GROUND + 5.3}H294" stroke="#1d0f05" stroke-opacity=".65" stroke-width=".8"/><path d="M7 ${GROUND + .5}H293" stroke="#ffe3b8" stroke-opacity=".6" stroke-width=".8"/>`;
-    // sign: post, board, frame, screws
-    s += `<ellipse cx="68" cy="${GROUND + 1}" rx="16" ry="2.4" fill="#1a0d04" opacity=".6" filter="url(#soft)"/>`;
-    s += `<rect x="62" y="98" width="12" height="${GROUND - 98}" fill="#fff" filter="url(#post)"/><rect x="62" y="98" width="12" height="${GROUND - 98}" fill="url(#roundPost)"/>`;
-    s += `<rect x="13" y="62" width="112" height="44" rx="5" fill="#000" opacity=".5" filter="url(#soft)"/>`;
-    s += `<rect x="12" y="58" width="112" height="44" rx="5" fill="#fff" filter="url(#oak)"/><rect x="12" y="58" width="112" height="44" rx="5" fill="url(#lightTop)"/>`;
-    s += `<rect x="18" y="64" width="100" height="32" rx="2.5" fill="#fff" filter="url(#maple)"/>`;
-    s += `<path d="M18.5 95.5V66.5Q18.5 64.5 20.5 64.5H117.5" fill="none" stroke="#2a1506" stroke-opacity=".75" stroke-width="1.4"/><path d="M19 95.6H115.5Q117.6 95.6 117.6 93.5V65" fill="none" stroke="#ffe9c4" stroke-opacity=".55" stroke-width="1"/>`;
-    for (const [x, y] of [[15.2, 61.2], [120.8, 61.2], [15.2, 98.8], [120.8, 98.8]])
-      s += `<circle cx="${x}" cy="${y}" r="1.7" fill="url(#metal)" stroke="#2a1506" stroke-width=".5"/><path d="M${x - 1} ${y - .7}l2 1.4" stroke="#3d434c" stroke-width=".5"/>`;
+    let s = `<defs>
+      <clipPath id="boardClip"><rect x="19" y="65" width="98" height="30" rx="5"/></clipPath>
+      <clipPath id="shelfClip"><rect x="7" y="${GROUND}" width="286" height="15" rx="5"/></clipPath></defs>`;
+    // shelf: light top edge, warm front, a few flowing grain lines and two knots
+    s += `<rect x="7" y="${GROUND}" width="286" height="15" rx="5" fill="#b9703a"/><g clip-path="url(#shelfClip)">
+      <rect x="7" y="${GROUND}" width="286" height="5" fill="#e6a765"/><rect x="7" y="${GROUND + 11.5}" width="286" height="4" fill="#94522a"/>
+      ${line(`M14 ${GROUND + 8.5}H58q8 0 12-1.8t12 1.8H128M150 ${GROUND + 9}h42M206 ${GROUND + 8}q8-2 16 0t16 0h34`, '#94522a', 1.3)}
+      <ellipse cx="139" cy="${GROUND + 8.5}" rx="4.2" ry="1.9" fill="#94522a"/><ellipse cx="282" cy="${GROUND + 8.3}" rx="3.4" ry="1.7" fill="#94522a"/></g>
+      <rect x="7" y="${GROUND}" width="286" height="15" rx="5" fill="none" stroke="${BARK}" stroke-width="2.2"/>`;
+    // post
+    s += `<path d="M61 100h14v${GROUND - 101}h-14Z" fill="#b9703a"/><path d="M69 100h6v${GROUND - 101}h-6Z" fill="#94522a"/><path d="M61 102h14v5h-14Z" fill="#6d3a1c" opacity=".55"/>${line(`M65 112v12M65 130v6`, '#e6a765', 1.4)}<path d="M61 100v${GROUND - 101}M75 100v${GROUND - 101}" stroke="${BARK}" stroke-width="2.2"/>`;
+    // sign: rounded frame, pale board, pegs in the corners
+    s += `<rect x="11" y="57" width="114" height="46" rx="11" fill="#b9703a"/><path d="M11 91v1q0 11 11 11h92q11 0 11-11v-1q0 8-11 8H22q-11 0-11-8Z" fill="#94522a"/>${line('M22 60.2h92', '#e6a765', 2)}
+      <rect x="11" y="57" width="114" height="46" rx="11" fill="none" stroke="${BARK}" stroke-width="2.2"/>
+      <rect x="19" y="65" width="98" height="30" rx="5" fill="#ffdfa9"/><g clip-path="url(#boardClip)"><rect x="19" y="65" width="98" height="4" fill="#e0a868" opacity=".7"/>${line('M17 74q12-3 20 0M99 88q10 3 20 0M103 73q8-2 16 0M17 89q9 2 15 0', '#edbd7c', 1.5)}</g>
+      <rect x="19" y="65" width="98" height="30" rx="5" fill="none" stroke="${BARK}" stroke-width="1.6"/>`;
     return svg('scenery', s);
   }
 
-  // Overlapping rows of small feathers inside an ellipse.
-  function feathers(cx, cy, rx, ry, fill, streak) {
-    let s = '';
-    for (let y = -ry, row = 0; y < ry; y += 5.2, row++) {
-      const half = rx * Math.sqrt(1 - (y / ry) ** 2);
-      for (let x = -half + (row % 2 ? 3 : 0); x <= half; x += 6) {
-        const px = cx + x + rnd(-1.4, 1.4), py = cy + y + rnd(-1.2, 1.2), l = rnd(6, 7.6);
-        s += `<path d="M${n(px - 3)} ${n(py)}Q${n(px - 2.8)} ${n(py + l)} ${n(px)} ${n(py + l)}T${n(px + 3)} ${n(py)}Z" fill="${fill}" fill-opacity="${n(rnd(.55, .95))}" stroke="#6e4b2c" stroke-opacity=".28" stroke-width=".5"/>`;
-        s += `<path d="M${n(px)} ${n(py + 1.5)}V${n(py + l - 1)}" stroke="${streak}" stroke-opacity=".75" stroke-width="${n(rnd(.8, 1.4))}" stroke-linecap="round"/>`;
-      }
-    }
-    return s;
-  }
-
   function eye(cx, cy, side) {
-    let rays = '';
-    for (let a = 0; a < 360; a += 11) {
-      const t = ((a + rnd(-3, 3)) * Math.PI) / 180;
-      rays += `M${n(cx + Math.cos(t) * 9)} ${n(cy + Math.sin(t) * 9)}L${n(cx + Math.cos(t) * rnd(13, 16))} ${n(cy + Math.sin(t) * rnd(13, 16))}`;
-    }
-    return `<circle cx="${cx}" cy="${cy}" r="17" fill="url(#disc)" filter="url(#downy)"/><path d="${rays}" stroke="#8a6238" stroke-opacity=".45" stroke-width=".7"/>
-      <circle cx="${cx}" cy="${cy}" r="9.4" fill="#2a1708"/>
-      <g class="open"><circle cx="${cx}" cy="${cy}" r="8.4" fill="url(#iris)"/><g class="pupil"><circle cx="${cx}" cy="${cy}" r="4.7" fill="#0b0603"/><circle cx="${cx - 2}" cy="${cy - 2.6}" r="1.7" fill="#fff" fill-opacity=".95"/><circle cx="${cx + 2.2}" cy="${cy + 2.4}" r=".8" fill="#fff" fill-opacity=".5"/></g>
-      <path d="M${cx - 9} ${cy - 2.5}Q${cx} ${cy - 12} ${cx + 9} ${cy - 2.5}Q${cx} ${cy - 7.6} ${cx - 9} ${cy - 2.5}Z" fill="#7a5433"/></g>
-      <g class="shut"><circle cx="${cx}" cy="${cy}" r="9" fill="#b18556"/><path d="M${cx - 8} ${cy + 1}Q${cx} ${cy + 7} ${cx + 8} ${cy + 1}" fill="none" stroke="#3a210e" stroke-width="1.7" stroke-linecap="round"/></g>
-      <g class="glad"><circle cx="${cx}" cy="${cy}" r="9" fill="#b18556"/><path d="M${cx - 7} ${cy + 3}Q${cx} ${cy - 6} ${cx + 7} ${cy + 3}" fill="none" stroke="#3a210e" stroke-width="1.9" stroke-linecap="round"/></g>`;
+    return `<circle cx="${cx}" cy="${cy}" r="16.5" fill="#fff6e4"/><path d="M${cx - 16.5} ${cy}a16.5 16.5 0 0 0 33 0a16.5 13.5 0 0 1-33 0Z" fill="#ecd9c4"/><circle cx="${cx}" cy="${cy}" r="16.5" fill="none" stroke="${INK}" stroke-width="2.2"/>
+      <g class="open"><g class="pupil"><circle cx="${cx - side * 2}" cy="${cy}" r="9" fill="${INK}"/><path d="M${cx - side * 2 - 6.5} ${cy + 3.5}a7 7 0 0 0 13 0a8 5 0 0 1-13 0Z" fill="#7d5cf0"/><circle cx="${cx - side * 2 - 2.8}" cy="${cy - 3.2}" r="3.3" fill="#fff"/><circle cx="${cx - side * 2 + 3.4}" cy="${cy + 2.6}" r="1.4" fill="#fff"/></g></g>
+      <g class="shut"><path d="M${cx - 15.4} ${cy + 1.5}a15.4 15.4 0 0 1 30.8 0q-15.4 7-30.8 0Z" fill="#8b6cf0"/>${line(`M${cx - 10} ${cy + 3}q10 6.5 20 0`, INK, 2.8)}</g>
+      <g class="glad">${line(`M${cx - 8.5} ${cy + 4}q8.5-12 17 0`, INK, 3.2)}</g>`;
   }
 
-  function wing(side) { // side: -1 left, 1 right
-    const x = v => n(173 + side * v);
-    let s = `<path d="M${x(24)} 92Q${x(43)} 98 ${x(39)} 120Q${x(36)} 134 ${x(26)} 140Q${x(19)} 118 ${x(24)} 92Z" fill="url(#wing)" filter="url(#downy)"/>`;
-    for (let i = 0; i < 5; i++) s += `<path d="M${x(25 + i * 2.6)} ${n(100 + i * 1.5)}Q${x(33 + i * 1.6)} ${n(114 + i * 2)} ${x(26 + i * 2.2)} ${n(134 - i * 2)}" fill="none" stroke="${i % 2 ? '#c69a68' : '#2c1a0b'}" stroke-opacity=".55" stroke-width="1"/>`;
-    return s;
-  }
+  const BODY = 'M173 47C199 47 212 66 211 91C216 121 203 145 173 145C143 145 130 121 135 91C134 66 147 47 173 47Z';
 
-  const props = `
-    <g class="prop book"><path d="M140 143l3-20q15-4 30 2q15-6 30-2l3 20q-18-4-33 1q-15-5-33-1Z" fill="#6d2a22"/><path d="M143 140l2.6-18q14-3 27.4 2.6V141q-14-4-30-1Z" fill="url(#paper)"/><path d="M203 140l-2.6-18q-14-3-27.4 2.6V141q14-4 30-1Z" fill="url(#paper)"/><path d="M173 124.6V141" stroke="#8d7753" stroke-width="1"/><path d="M149 127q10-1.5 19 1.5M148.5 131q10-1.5 19 1.5M148 135q10-1.5 19 1.5M197 127q-10-1.5-19 1.5M197.5 131q-10-1.5-19 1.5M198 135q-10-1.5-19 1.5" fill="none" stroke="#7c6c55" stroke-opacity=".7" stroke-width=".8"/></g>
-    <g class="prop calculator"><rect x="158" y="106" width="30" height="38" rx="3.5" fill="url(#dark)" stroke="#14161b" stroke-width=".8"/><rect x="161.5" y="109.5" width="23" height="8.5" rx="1" fill="#b9cda4"/><path d="M161.5 110H184" stroke="#4b583d" stroke-width="1"/><text x="183" y="116.7" text-anchor="end" font-size="7" font-family="Consolas" fill="#26301d">3.14</text>${[0, 1, 2].map(r => [0, 1, 2, 3].map(c => `<rect x="${161.5 + c * 6}" y="${121 + r * 7}" width="5" height="5" rx="1" fill="${c === 3 ? '#e08a3c' : '#e7e9ee'}"/>`).join('')).join('')}</g>
-    <g class="prop laptop"><path d="M145 114q0-3 3-3h50q3 0 3 3v27h-56Z" fill="url(#metal)" stroke="#6a717c" stroke-width=".7"/><circle cx="173" cy="126" r="3.6" fill="#fff" fill-opacity=".85"/><path d="M139 141h68q0 3-4 3h-60q-4 0-4-3Z" fill="url(#metal)" stroke="#5d646e" stroke-width=".7"/></g>
-    <g class="prop flask"><path d="M167 108h12v11l11 20q2 5-3 5h-28q-5 0-3-5l11-20Z" fill="url(#glass)" stroke="#dff2f6" stroke-width=".9"/><path d="M162.5 128h21l6 11.5q1.5 3.5-2.5 3.5h-28q-4 0-2.5-3.5Z" fill="#3fae6a" fill-opacity=".85"/><ellipse cx="173" cy="128" rx="10.5" ry="1.7" fill="#8fe3ab"/><circle cx="168" cy="135" r="1.6" fill="#c9f7d7" fill-opacity=".8"/><circle cx="177" cy="132" r="1.1" fill="#c9f7d7" fill-opacity=".8"/><rect x="165" y="105.5" width="16" height="3.6" rx="1.8" fill="#e9f7fa"/></g>
-    <g class="prop cup"><path d="M210 122h-1q9 0 9 8t-10 8" fill="none" stroke="#5f7f9a" stroke-width="3"/><path d="M188 118h22v21q0 5-5 5h-12q-5 0-5-5Z" fill="url(#mug)"/><ellipse cx="199" cy="118" rx="11" ry="2.6" fill="#4a2a16"/><ellipse cx="199" cy="118" rx="11" ry="2.6" fill="none" stroke="#eef5fa" stroke-width="1"/><g class="steam" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round" filter="url(#soft)"><path d="M195 113q-4-5 0-10t0-10M203 113q4-5 0-10t0-10"/></g></g>`;
+  const PROPS = `<g stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g class="prop book"><path d="M141 121q16-5 32 3q16-8 32-3v22q-16-4-32 2q-16-6-32-2Z" fill="#ff6b6b"/><path d="M145 118q14-4 28 4v20q-14-6-28-3Z" fill="#fffaf0"/><path d="M201 118q-14-4-28 4v20q14-6 28-3Z" fill="#efe3d0"/><path d="M151 124.5q8-1.5 15 2M151 130.5q8-1.5 15 2M195 124.5q-8-1.5-15 2M195 130.5q-8-1.5-15 2" fill="none" stroke="#b9a3c9" stroke-width="1.8"/></g>
+    <g class="prop calculator"><rect x="157" y="106" width="32" height="38" rx="6" fill="#465078"/><rect x="162" y="111" width="22" height="9" rx="2.5" fill="#8df0a9" stroke-width="1.5"/><g stroke="none">${[0, 1, 2].map(r => [0, 1, 2].map(c => `<circle cx="${165 + c * 8}" cy="${125.5 + r * 6.4}" r="2.4" fill="${c === 2 ? '#ffc53d' : '#fff6e4'}"/>`).join('')).join('')}</g></g>
+    <g class="prop laptop"><path d="M146 119q0-4 4-4h46q4 0 4 4v24h-54Z" fill="#cdd5ec"/><path d="M178 116h18q3 0 3 3v23h-34Z" fill="#aab4d6" stroke="none"/><path d="M146 119q0-4 4-4h46q4 0 4 4v24h-54Z" fill="none"/><circle cx="173" cy="128" r="4" fill="#fff" stroke="none"/><rect x="139" y="140" width="68" height="5" rx="2.5" fill="#e8ecf8"/></g>
+    <g class="prop flask"><path d="M167 109v11l-11 18q-3 6 3 6h28q6 0 3-6l-11-18v-11" fill="#e6f7ff"/><path d="M161.5 130h23l5 8.5q2 4.5-3 4.5h-27q-5 0-3-4.5Z" fill="#4fdc8c" stroke="none"/><path d="M167 109v11l-11 18q-3 6 3 6h28q6 0 3-6l-11-18v-11" fill="none"/><rect x="163.5" y="105.5" width="19" height="5" rx="2.5" fill="#fff"/><g stroke="none" fill="#d3ffe3"><circle cx="169" cy="136" r="2"/><circle cx="177" cy="133" r="1.5"/><circle cx="180" cy="139" r="1.3"/></g></g>
+    <g class="prop cup"><path d="M210 124h2q7 0 7 6.5t-8 6.5" fill="none" stroke-width="6"/><path d="M210 124h2q7 0 7 6.5t-8 6.5" fill="none" stroke="#4aa8ff" stroke-width="2.6"/><path d="M188 119h23v19q0 6-6 6h-11q-6 0-6-6Z" fill="#4aa8ff"/><path d="M203 120h7v18q0 5-5 5h-5q3-1 3-6Z" fill="#2f86dc" stroke="none"/><path d="M188 119h23v19q0 6-6 6h-11q-6 0-6-6Z" fill="none"/><ellipse cx="199.5" cy="119" rx="11.5" ry="3" fill="#7a4425"/><g class="steam" fill="none" stroke="#fff"><path d="M196 111q-4-4 0-8M203 111q-4-4 0-8" stroke="${INK}" stroke-width="4.4"/><path d="M196 111q-4-4 0-8M203 111q-4-4 0-8" stroke-width="2.2"/></g></g></g>`;
 
   function owl() {
-    let s = `<ellipse cx="173" cy="${GROUND + 1}" rx="36" ry="3" fill="#1a0d04" opacity=".65" filter="url(#soft)"/>`;
-    s += `<path d="M150 60Q146 47 141 43Q155 45 162 55ZM196 60Q200 47 205 43Q191 45 184 55Z" fill="#5b3c25" filter="url(#downy)"/>`;
-    s += `<path d="M173 50C201 50 208 68 207 86C213 104 211 142 173 143C135 142 133 104 139 86C138 68 145 50 173 50Z" fill="url(#body)" filter="url(#downy)"/>`;
-    for (let i = 0; i < 46; i++) { // flecks on the crown
-      const a = rnd(-1, 1), y = rnd(52, 66);
-      s += `<path d="M${n(173 + a * (14 + (y - 52)))} ${n(y)}q${n(a)} 2 ${n(a * 1.4)} 3.4" stroke="${i % 3 ? '#3f2814' : '#d9b88a'}" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>`;
+    let s = `<defs><clipPath id="bodyClip"><path d="${BODY}"/></clipPath></defs>`;
+    s += `<g stroke="${INK}" stroke-width="2.2" stroke-linejoin="round">`;
+    // feet, ear tufts, body
+    for (const x of [159, 187]) s += `<path d="M${x - 9} 146q0-6 4.5-6q2.5 0 4.5 2q2-2 4.5-2q4.5 0 4.5 6Z" fill="#ffc53d"/>`;
+    s += `<path d="M145 66Q140 50 143 40Q155 43 166 52ZM201 66Q206 50 203 40Q191 43 180 52Z" fill="#6c4bd8"/>`;
+    s += `<path d="${BODY}" fill="#9575f5"/></g>`;
+    s += `<g clip-path="url(#bodyClip)"><path d="M196 44C206 74 206 118 172 146H222V44Z" fill="#7553e2"/><path d="M151 56q8-6 18-6" fill="none" stroke="#c4b0ff" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<ellipse cx="173" cy="126" rx="25" ry="27" fill="#ddd0ff"/><path d="M191 107Q200 122 188 146H204V104Z" fill="#c0abfb"/>`;
+    for (const [y, xs] of [[111, [163, 173, 183]], [119, [158, 168, 178, 188]], [127, [163, 173, 183]], [135, [168, 178]]])
+      s += xs.map(x => line(`M${x - 3.2} ${y}q3.2 4 6.4 0`, '#9a7df2', 1.9)).join('');
+    s += '</g>';
+    s += `<path d="${BODY}" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+    // wings
+    for (const side of [-1, 1]) {
+      const x = v => (173 + side * v).toFixed(1);
+      s += `<path d="M${x(35)} 97Q${x(47)} 108 ${x(42)} 126Q${x(38)} 137 ${x(28)} 138Q${x(25)} 116 ${x(35)} 97Z" fill="${side < 0 ? '#7d5cea' : '#6442cf'}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      s += line(`M${x(36.5)} 124q${side * -2.5} 5 ${side * -6} 7`, INK, 1.6, 'opacity=".55"');
     }
-    s += `<ellipse cx="173" cy="118" rx="25" ry="25" fill="url(#belly)"/>` + feathers(173, 116, 23, 22, '#f0dcb8', '#7a5230');
-    s += wing(-1) + wing(1);
-    s += eye(159, 78, -1) + eye(187, 78, 1);
-    s += `<path d="M173 66Q169 74 173 80Q177 74 173 66Z" fill="#6b4a2e"/><path d="M168.5 82Q173 77 177.5 82Q177 91 173 95Q169 91 168.5 82Z" fill="url(#beak)" stroke="#4a2d0b" stroke-width=".6"/><path d="M171.5 82.5q-.5 4 .8 8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`;
-    s += `<g stroke="#4a2d0b" stroke-width=".5" fill="url(#beak)">${[158, 163, 168, 178, 183, 188].map(x => `<path d="M${x - 2.3} 141q2.3-4 4.6 0l-.6 6q-1.7 2-3.4 0Z"/>`).join('')}</g>`;
+    s += eye(158, 80, -1) + eye(188, 80, 1);
+    s += `<path d="M166.5 86Q173 81 179.5 86Q178 95 173 99Q168 95 166.5 86Z" fill="#ffc53d" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M175 85.5q2.8.8 2.6 2q-1.2 6-4 8.6q2-5 1.4-10.6Z" fill="#ef9d1f"/>`;
+    s += `<g class="blush" fill="#ff8fa0" opacity=".75"><ellipse cx="146" cy="99" rx="4.6" ry="2.6"/><ellipse cx="200" cy="99" rx="4.6" ry="2.6"/></g>`;
     // headphones
-    s += `<path d="M137 80C135 48 156 45.5 173 45.5S211 48 209 80" fill="none" stroke="#3b0f0d" stroke-opacity=".5" stroke-width="7.5"/><path d="M137 80C135 48 156 45.5 173 45.5S211 48 209 80" fill="none" stroke="url(#band)" stroke-width="5.6"/><path d="M144 59Q154 48 173 47.5Q183 47.5 190 50.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.3" stroke-linecap="round"/>`;
-    for (const x of [137, 209]) s += `<rect x="${x - 6.5}" y="67" width="13" height="26" rx="6.5" fill="url(#cup)" stroke="#5a1512" stroke-width=".8"/><ellipse cx="${x - 1.5}" cy="74" rx="2" ry="4" fill="#fff" fill-opacity=".4"/>`;
-    return svg('owl', s + props);
+    const band = 'M137 78C135 49 153 41 173 41S211 49 209 78';
+    s += line(band, INK, 9.4) + line(band, '#ff6b6b', 5.4) + line('M144 57Q154 45.5 172 44.5', '#ffb3ab', 1.8);
+    for (const side of [-1, 1]) {
+      const x = 173 + side * 36.5;
+      s += `<rect x="${x - 7.5}" y="66" width="15" height="28" rx="7.5" fill="#ff6b6b" stroke="${INK}" stroke-width="2.4"/><path d="M${x + 1.5} 67.8q4.5 1 4.5 6.2v12q0 5-4.5 6.2Z" fill="#e0484f"/>${line(`M${x - 3} 73v6`, '#ffc9c2', 2.2)}`;
+    }
+    return svg('owl', s + PROPS);
   }
 
-  const COVERS = [['#a33a30', '#6b1f19'], ['#c99432', '#7d5614'], ['#2f7d6d', '#174a40'], ['#3f6ea3', '#203f63'], ['#8a5a9c', '#4d2d5b']];
+  const COVERS = [['#ff6b6b', '#d94650'], ['#ffc53d', '#e39a1c'], ['#2fc4b2', '#1b9486'], ['#4aa8ff', '#2f80d6'], ['#ff9e4f', '#dd7728']];
   function books(count) {
-    let s = count ? `<ellipse cx="253" cy="${GROUND + 1}" rx="34" ry="2.6" fill="#1a0d04" opacity=".6" filter="url(#soft)"/>` : '';
+    let s = '';
     for (let i = 0; i < Math.min(count, 8); i++) {
-      const [light, deep] = COVERS[i % 5], x = 224 + [0, 4, 1, 6, 2][i % 5], y = GROUND - 9 * (i + 1), w = [58, 52, 56, 50, 55][i % 5];
-      s += `<rect x="${x}" y="${y}" width="${w}" height="9" rx="1.6" fill="${deep}"/><rect x="${x}" y="${y}" width="${w}" height="2.2" rx="1" fill="${light}"/><rect x="${x + w - 9}" y="${y + 2}" width="8" height="5" fill="url(#paper)"/><path d="M${x + w - 9} ${y + 3.7}h8M${x + w - 9} ${y + 5.3}h8" stroke="#a8977a" stroke-width=".5"/><rect x="${x}" y="${y + 1.6}" width="${w - 9}" height="5.8" fill="${light}"/><path d="M${x + 6} ${y + 1.6}v5.8M${x + 8.5} ${y + 1.6}v5.8M${x + w - 15} ${y + 1.6}v5.8" stroke="#f0d28a" stroke-opacity=".85" stroke-width=".9"/><path d="M${x + 1} ${y + .8}h${w - 2}" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>`;
+      const [light, deep] = COVERS[i % 5], x = 225 + [0, 4, 1, 6, 2][i % 5], y = GROUND - 9 * (i + 1), w = [58, 52, 56, 50, 55][i % 5];
+      s += `<g class="volume"><rect x="${x}" y="${y}" width="${w}" height="9" rx="2.5" fill="${light}"/><path d="M${x + 1} ${y + 6}h${w - 2}v1q0 2-2 2h-${w - 4}q-2 0-2-2Z" fill="${deep}"/><path d="M${x + w - 10} ${y + 2.4}h9v4.4h-9q-2-2.2 0-4.4Z" fill="#fff6e4"/><path d="M${x + 7} ${y + 1}v7M${x + 11} ${y + 1}v7" stroke="#fff" stroke-opacity=".8" stroke-width="1.7"/><rect x="${x}" y="${y}" width="${w}" height="9" rx="2.5" fill="none" stroke="${INK}" stroke-width="1.8"/></g>`;
     }
     return svg('books', s);
   }
@@ -134,7 +88,7 @@
   // The parts of the window that exist: everything else is not there for the mouse either.
   function shape(rounds, tools) {
     const height = Math.min(rounds, 8) * 9;
-    const parts = [[0, GROUND - 4, W, H - GROUND + 4], [4, 54, 132, 62], [56, 100, 24, GROUND - 100], [126, 32, 94, GROUND - 32]];
+    const parts = [[0, GROUND - 4, W, H - GROUND + 4], [6, 52, 124, 56], [56, 100, 24, GROUND - 100], [124, 32, 98, GROUND - 32]];
     if (height) parts.push([220, GROUND - height - 2, 68, height + 2]);
     if (tools) parts.push([117, 0, 112, 42]);
     return parts.map(([x, y, width, height]) => ({ x, y, width, height }));

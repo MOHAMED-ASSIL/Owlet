@@ -5,8 +5,8 @@ button { border: 0; padding: 0; background: none; cursor: pointer; }
 #stage { position: absolute; inset: 0; opacity: 0; transform: translateY(14px); transition: opacity .2s, transform .25s ease-out; }
 .out #stage { opacity: 1; transform: none; }
 #stage > svg { position: absolute; inset: 0; width: 300px; height: 164px; }
-#time { position: absolute; z-index: 1; left: 18px; top: 66px; width: 100px; text-align: center; font: 700 23px/32px Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
-  color: #3a1d08; text-shadow: 0 1px 0 #ffe9c4b0, 0 -1px 1px #0006; }
+#time { position: absolute; z-index: 1; left: 18px; top: 66px; width: 100px; text-align: center; font: 700 24px/32px Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+  color: #4b2814; }
 
 /* What the owl holds and how it looks, switched by the classes perch.js puts on the body. */
 .prop, .shut, .glad { display: none; }
@@ -14,7 +14,7 @@ button { border: 0; padding: 0; background: none; cursor: pointer; }
 .asleep .open, .break .open, .cheer .open, .blink .open { display: none; }
 .asleep .shut, .blink .shut { display: block; }
 .break .glad, .cheer .glad { display: block; }
-.focus .pupil { transform: translateY(1.6px); }
+.focus .pupil { transform: translateY(2px); }
 
 #owl { transform-origin: 173px 144px; will-change: transform; }
 .focus #owl, .break #owl { animation: breathe 5s ease-in-out infinite; }
@@ -25,11 +25,11 @@ button { border: 0; padding: 0; background: none; cursor: pointer; }
 
 #grab { position: absolute; inset: 0; width: 100%; }
 #grab:focus { outline: none; }
-#tools { position: absolute; left: 119px; top: 0; display: flex; gap: 2px; padding: 3px; border: 1px solid #1d0f05; border-radius: 8px; background: #3b2412; opacity: 0; visibility: hidden; }
+#tools { position: absolute; left: 119px; top: 0; display: flex; gap: 2px; padding: 3px; border: 2px solid #2a1a4a; border-radius: 11px; background: #9575f5; opacity: 0; visibility: hidden; }
 .over #tools { opacity: 1; visibility: visible; }
-#tools button { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 5px; color: #ffe9c4; }
+#tools button { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 5px; color: #fff; }
 #tools button:hover { background: #ffffff2e; }
 #tools button:active { background: #ffffff4a; }
-#tools svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#tools svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (prefers-reduced-motion: reduce) { #owl { animation: none !important; } #stage { transition: none; } }

@@ -15,7 +15,7 @@ test('the shape stays inside the window and grows with books and buttons', () =>
 });
 
 test('the pile shows one book per round, up to eight', () => {
-  const count = rounds => (perchArt.books(rounds).match(/url\(#paper\)/g) || []).length;
+  const count = rounds => (perchArt.books(rounds).match(/class="volume"/g) || []).length;
   assert.deepEqual([0, 1, 5, 8, 20].map(count), [0, 1, 5, 8, 8]);
 });
 

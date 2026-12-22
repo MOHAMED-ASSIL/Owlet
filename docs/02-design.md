@@ -49,7 +49,7 @@ Main process                              Renderers (one per window)
 | `panel.html/.css/.js` | The panel (Owlet opened). |
 | `perch.html/.css/.js` | Owlet on the taskbar (Owlet minimized), with its hover buttons. |
 | `format.js` | How a state is put into words and moods. Shared by the tray and both windows. |
-| `perch-art.js` | The realistic owl, sign, shelf and books, and the outline of their window. |
+| `perch-art.js` | The cartoon owl, sign, shelf and books, and the outline of their window. |
 | `pixels.js` | The pixel drawings: tray icon, panel scene and digits. |
 
 ## 4. Data model (in memory only)
@@ -105,7 +105,7 @@ Open `design/mockup.html` in a browser and click the owl next to the clock.
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
 - **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Owlet on the taskbar:** a realistic owl with feathers and headphones on a wooden shelf, a carved wooden sign with the time, and up to 8 books. Painted as SVG in `perch-art.js`, with generated wood grain. There is one Owlet in three sizes:
+- **Owlet on the taskbar:** a polished cartoon owl with bold outlines and two-tone shading, on a wooden shelf with a wooden time sign and up to 8 books. Drawn as SVG in `perch-art.js`. There is one Owlet in three sizes:
 
   | Size | What you see | How to get there |
   |---|---|---|
