@@ -1,6 +1,6 @@
 # Owlet: Build Plan
 
-Status: **final 2026-12-22**
+Status: final 2026-12-22; **changed the same day: Owlet moves from the taskbar to a branch, in review**
 Based on: `01-requirements.md` and `02-design.md`
 
 Each milestone ends with something you can try, and one or more git commits. We move on when it works.
@@ -36,16 +36,21 @@ Each milestone ends with something you can try, and one or more git commits. We 
 
 **Check:** you can do a real study session. (F8 to F10)
 
-## M4. Owlet on the taskbar
+## M4. Owlet on the branch
 
-- [x] Add the transparent window on the taskbar edge, never taking focus
+The first version, an owl on the taskbar with buttons, was built and then replaced by this design.
+
 - [x] Three sizes: open, minimized, hidden in tray
-- [x] Click to open, drag sideways, buttons on hover, tray tooltip; let other clicks pass through
 - [x] Subject props
-- [ ] Test at 100%, 125% and 150% scaling, and with the taskbar set to hide itself
-- [ ] Test above a maximized and a full-screen PDF, a text editor and a video
+- [x] Agree on the new design with a mockup
+- [ ] **Step 1, clean up:** remove the hover buttons, dragging, window shape, shelf and taskbar positions, with their tests
+- [ ] **Step 2, place:** show the branch at the right edge, with every click passing through
+- [ ] **Step 3, draw:** branch, leaves, sign, acorns and the owl in each state, with tests
+- [ ] **Step 4, fade:** almost invisible when the mouse comes near
+- [ ] **Step 5, pause:** hammock and squirrel, with tests that the round count never changes
+- [ ] Test at 100%, 125% and 150% scaling, and above a maximized and a full-screen PDF, a text editor and a video
 
-**Check:** read a PDF and type a document with Owlet in the corner. (F11 to F16)
+**Check after each step.** At the end: read a PDF and type a document with the branch on screen. (F11 to F16, F18)
 
 ## M5. Finishing touches
 
@@ -81,4 +86,4 @@ Starts only after you have used Owlet yourself and are happy with it.
 
 ## Done when
 
-All requirements F1 to F17 work in the installed app, all tests pass, and someone else can install it from GitHub.
+All requirements F1 to F18 work in the installed app, all tests pass, and someone else can install it from GitHub.

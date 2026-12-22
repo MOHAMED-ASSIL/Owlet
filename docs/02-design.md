@@ -1,6 +1,6 @@
 # Owlet: System Design
 
-Status: **final 2026-12-22**
+Status: final 2026-12-22; **changed the same day: Owlet moves from the taskbar to a branch, in review**
 Based on: `01-requirements.md`
 
 ## 1. Technology
@@ -28,7 +28,7 @@ Electron apps have two sides: a **main process** that talks to Windows, and a **
 Main process                              Renderers (one per window)
 +-------------------------------+         +----------------------+
 | main.js                       |  state  | panel.js: the panel  |
-|  tray, window, notifications  | ------> | perch.js: taskbar Owlet|
+|  tray, window, notifications  | ------> | perch.js: the branch  |
 |        |                      |         | pixels.js: drawings  |
 |  session.js                   | <------ |                      |
 |  timer rules, no Electron     | actions |                      |
@@ -47,9 +47,10 @@ Main process                              Renderers (one per window)
 | `platform.js` | Window positions and other Windows-specific details, kept apart so other systems could be added later. |
 | `preload.js` | Exposes a few safe functions to the two windows. |
 | `panel.html/.css/.js` | The panel (Owlet opened). |
-| `perch.html/.css/.js` | Owlet on the taskbar (Owlet minimized), with its hover buttons. |
+| `perch.html/.css/.js` | Owlet on the branch (Owlet minimized). Only draws, has no controls. |
 | `format.js` | How a state is put into words and moods. Shared by the tray and both windows. |
-| `pixels.js` | All drawings: tray icon, owl, scene, props, sign, books and digits, and the outline of the taskbar window. Shared by both windows. |
+| `pixels.js` | Drawings used by the tray and both windows: tray icon, owl, props, panel scene and digits. |
+| `branch.js` | The branch: wood, leaves, sign, acorns, hammock and the squirrel's story. |
 
 ## 4. Data model (in memory only)
 
@@ -92,26 +93,28 @@ Pause and Resume work during focus. A break can only be skipped.
 - Window to main, timer: `act(name, value)` with `start`, `pause`, `resume`, `stop`, `skipBreak`, `setMode`, `setSubject`. Unknown names are ignored.
 - Window to main, view: `view(name)` with `open`, `minimize`, `hide`
 - Panel to main: `setHeight(pixels)`, because the session list makes the panel taller
-- Taskbar owl to main: `showTools()`, `grab()`, `drag(distance)`
 - Main to windows: `onState(state)`, on every change and once per second while visible
+- Main to the branch: `near`, part of the state, tells it to fade while the mouse is close
+- The branch sends nothing back
 
 ## 7. Look
 
-The first mockup (in the Git history) has been replaced by the app itself.
+The branch is designed in `design/branch-mockup.html`: open it in a browser to try every state.
 
 - **Owlet:** a purple pixel-art owl with coral headphones. The tray version is 16x16; the panel version is 20x17 and has more detail.
 - **Tray icons:** three looks, drawn by the app at the exact size the screen needs, so there are no image files to maintain. Grey and asleep when idle or paused, purple and awake when focusing, purple and asleep on a break.
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
 - **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Owlet on the taskbar:** the same pixel owl with a wooden time sign and up to 8 books, on a transparent background with a dark outline.
+- **Owlet on the branch:** the same pixel owl on a branch from the right edge, 204x144 px, on a transparent background with a dark outline. A wooden sign with the time hangs on two ropes, and up to 8 acorns stand on the branch.
+- **While paused:** a story of about 23 seconds that repeats. The squirrel looks around the trunk, tiptoes to the acorns and walks off with one. Owlet opens one eye, then both, and the squirrel freezes, brings it back and runs away. It is only a drawing: the round count is not touched.
 - **Style:** the first flat pixel version. Realistic, smooth cartoon and shaded pixel versions were tried and rejected, so do not restyle the owl without a good reason.
 - There is one Owlet in three sizes:
 
   | Size | What you see | How to get there |
   |---|---|---|
-  | Open | Panel | Click the owl or the tray icon |
-  | Minimized | Owl on the taskbar | Start a session, press Minimize, or click outside the panel |
+  | Open | Panel | Click the tray icon |
+  | Minimized | Owl on the branch | Start a session, press Minimize, or click outside the panel |
   | Hidden | Tray icon only | Press Hide in tray; Minimize brings the owl back |
 
   Clicking outside returns to the last choice, minimized or hidden. Without a session, only the tray icon and panel are used.
@@ -124,8 +127,9 @@ The first mockup (in the Git history) has been replaced by the app itself.
 owlet/
   package.json  README.md  .gitignore
   docs/         requirements, design, plan
+  design/       branch-mockup.html
   src/          main.js  preload.js  session.js  platform.js
-  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  pixels.js  format.js
+  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  branch.js  pixels.js  format.js
   assets/       app icon for the installer
   test/         session.test.js  pixels.test.js  platform.test.js
   LICENSE       .github/workflows/  (tests and release builds)
@@ -142,8 +146,10 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 ## 10. Other decisions
 
-- **Owlet on the taskbar is a second window:** transparent, frameless, always on top and never focused. The window is cut to the outline of the owl, sign, shelf and books, so clicks beside them reach the window behind. An earlier version ignored the mouse until Windows reported it over the owl; that was fragile and lost clicks. The main process alone remembers whether the buttons are showing, and it checks the real mouse position before hiding them. When the window kept its own copy, the two could disagree after the first session, and the buttons looked fine but could not be clicked. It gets the same state from the main process as the panel, so there is still only one timer.
-- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side or top, Owlet sits on the bottom edge of the screen. If the taskbar hides itself, the shelf is placed just above the spot where it slides in, because the taskbar would otherwise cover it and catch its clicks. Owlet returns to its corner when the app restarts, because nothing is saved.
+- **Owlet on the branch is a second window:** transparent, frameless, always on top and never focused. It gets the same state from the main process as the panel, so there is still only one timer.
+- **It ignores the mouse completely.** Anything that stays on top covers something, so it must never catch a click. An earlier version had buttons that appeared on hover. That needed a window that was clickable in some places and at some moments, and it kept failing. Controls now exist only in the panel. The cost is one more click to pause.
+- **Fading:** because the window ignores the mouse, the main process compares the real mouse position with the window about ten times per second, only while the branch is visible.
+- **Position:** the right edge of the main screen's free area, 88 px from the top, which is below the window buttons and the address bar of a maximized browser. The taskbar can be anywhere and can hide itself without affecting it.
 - **Only one copy runs.** Starting the app again opens the existing panel.
 - **Installer instead of a portable file:** Windows notifications work reliably only with a Start menu shortcut, which the installer creates.
 - **Subject** can be edited until the session is stopped.
@@ -160,4 +166,4 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 - **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, view changes (open, minimized, hidden) and the pixel drawings.
 - **Automatic start test:** GitHub starts the real app on Windows and checks that a session can run.
-- **By hand:** tray clicks, window positions, Owlet above maximized and full-screen apps, clicks passing through, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.
+- **By hand:** tray clicks, window positions, Owlet above maximized and full-screen apps, clicks passing through and fading, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.
