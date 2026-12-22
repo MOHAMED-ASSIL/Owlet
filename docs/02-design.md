@@ -1,0 +1,159 @@
+# Pip: System Design
+
+Status: **final 2026-12-22**
+Based on: `01-requirements.md`
+
+## 1. Technology
+
+| Need | Choice | Why |
+|---|---|---|
+| Desktop app | **Electron** | Tray, notifications and sleep detection are built in. Uses only JavaScript, HTML and CSS. |
+| Interface | **Plain HTML, CSS, JavaScript** | Two small windows do not need a framework or a build step. |
+| Pip's drawing | **Pixel grid in code** | Text grids are easy to edit and stay sharp when enlarged. The tray icon has its own 16x16 grid to match its real size. |
+| Tests | **Node's built-in test runner** | Nothing to install. |
+| Installer | **electron-builder** | Produces one setup file, installed per user without administrator rights. |
+
+**Alternatives considered**
+
+- **Tauri:** much smaller and lighter, but needs Rust and Microsoft's C++ build tools, plus a second language to learn.
+- **Python with a tray library:** a small start, but a colorful animated panel is harder to build and package.
+
+**The trade-off:** Electron includes a whole browser engine, so expect an installer of roughly 100 MB and memory use of 100 MB or more. That is acceptable for an app open only while studying. We will measure it, and Tauri remains an option because the interface code could be reused.
+
+## 2. Architecture
+
+Electron apps have two sides: a **main process** that talks to Windows, and a **renderer** for each window.
+
+```
+Main process                              Renderers (one per window)
++-------------------------------+         +----------------------+
+| main.js                       |  state  | panel.js: the panel  |
+|  tray, window, notifications  | ------> | perch.js: taskbar Pip|
+|        |                      |         | pixels.js: drawings  |
+|  session.js                   | <------ |                      |
+|  timer rules, no Electron     | actions |                      |
++-------------------------------+         +----------------------+
+                     preload.js: the only bridge
+```
+
+**Main rule:** the main process owns the truth and the windows only display it. That is why hiding or minimizing Pip cannot affect the timer.
+
+## 3. Components
+
+| File | Job |
+|---|---|
+| `session.js` | All timer rules: modes, start, pause, stop, rounds, totals. Receives the current time as input, so tests can simulate hours instantly. |
+| `main.js` | Tray icon, both windows and which one is showing, notifications, quit confirmation, sleep detection. |
+| `platform.js` | Window positions and other Windows-specific details, kept apart so other systems could be added later. |
+| `preload.js` | Exposes a few safe functions to the two windows. |
+| `panel.html/.css/.js` | The panel (Pip opened). |
+| `perch.html/.css/.js` | Pip on the taskbar (Pip minimized), with its hover buttons. |
+| `pixels.js` | All drawings: tray icon, owl, scene, props, sign and digits. Shared by both windows. |
+
+## 4. Data model (in memory only)
+
+```
+state = {
+  mode:       'stopwatch' | 'pomodoro'
+  phase:      'idle' | 'focus' | 'break' | 'waiting'
+  paused:     true | false
+  subject:    text
+  elapsedMs:  time in the current phase
+  sessionMs:  focus time in the current session
+  sessions:   [ { subject, focusMs } ]   finished sessions
+  view:       'open' | 'minimized' | 'hidden'
+  closeTo:    'minimized' | 'hidden'     where the panel goes when it closes
+}
+```
+
+Totals, the bar and rounds are not stored, because they can be calculated. Rounds are the full 25-minute blocks in each session, added together.
+
+## 5. Timer rules
+
+```
+idle --Start--> focus --Stop--> idle (session added to the list)
+                focus --25 min, Pomodoro only--> break --5 min or Skip--> waiting
+                waiting --Start--> focus        waiting or break --Stop--> idle
+Pause and Resume work during focus. A break can only be skipped.
+```
+
+- **Time is measured, not counted.** We compare readings of a steady internal clock that ignores changes to the computer's time, instead of adding one every second, because one-second timers drift.
+- **Sleep:** when the computer sleeps during focus, the timer pauses and stays paused until you press Resume. If it sleeps during a break, the break is over when it wakes.
+- **Pomodoro sessions:** several focus periods belong to one session until you press Stop. Stop also works while waiting for the next period.
+- **Mode** can only be changed when no session is active.
+- **Rounds belong to a session.** Every session starts with an empty bar, so the bar, the Pomodoro and the celebration always agree.
+- **Very short sessions** (under one second) are not added to the list.
+- **Round notifications** appear in stopwatch mode. In Pomodoro mode only the period notifications appear, to avoid double messages.
+
+## 6. Bridge between the windows and main
+
+- Window to main, timer: `start(mode)`, `pause()`, `resume()`, `stop()`, `skipBreak()`, `setSubject(text)`
+- Window to main, view: `open()`, `minimize()`, `hide()`
+- Taskbar Pip to main: `setClickable(yes)`, `moveBy(pixels)`
+- Main to windows: `onState(state)`, on every change and once per second while visible
+
+## 7. Look
+
+Open `design/mockup.html` in a browser and click the owl next to the clock.
+
+- **Pip:** a purple pixel-art owl with coral headphones. The tray version is 16x16; the panel version is 20x17 and has more detail.
+- **Tray icons:** three fixed images. Grey and asleep when idle or paused, purple and awake when focusing, purple and asleep on a break.
+- **Panel:** 290 px wide, opening just above the clock. A small night scene on top, controls below.
+- **Scene:** Pip studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
+- **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
+- **Pip on the taskbar:** the same owl with a wooden time sign and up to 8 books, on a transparent background with a dark outline. There is one Pip in three sizes:
+
+  | Size | What you see | How to get there |
+  |---|---|---|
+  | Open | Panel | Click the owl or the tray icon |
+  | Minimized | Owl on the taskbar | Start a session, press Minimize, or click outside the panel |
+  | Hidden | Tray icon only | Press Hide in tray; Minimize brings the owl back |
+
+  Clicking outside returns to the last choice, minimized or hidden. Without a session, only the tray icon and panel are used.
+- **Props:** chosen by simple keyword matching on the subject. English keywords for now.
+- **Motion:** about three frames per second, only while the panel or Pip is visible. Off if animations are disabled in Windows settings.
+
+## 8. Folder structure
+
+```
+pip/
+  package.json  README.md  .gitignore
+  docs/         requirements, design, plan
+  design/       mockup
+  src/          main.js  preload.js  session.js  platform.js
+  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  pixels.js
+  assets/       app and tray icons
+  test/         session.test.js  pixels.test.js
+  LICENSE       .github/workflows/  (tests and release builds)
+```
+
+There is no `.env` file because the app has no secrets or machine-specific values.
+
+## 9. Security and privacy
+
+- Both windows run isolated, without access to files or Node.
+- Their content policy blocks all network requests, and there is no update check.
+- Subject names are inserted as plain text, never as HTML.
+- We save no study data. Electron itself keeps some technical cache files in the user's app data folder.
+
+## 10. Other decisions
+
+- **Pip on the taskbar is a second window:** transparent, frameless, always on top and never focused. Mouse clicks pass through it except on the owl, the sign and the hover buttons. It gets the same state from the main process as the panel, so there is still only one timer.
+- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side, top or hidden, Pip sits on the bottom edge of the screen. Pip returns to its corner when the app restarts, because nothing is saved.
+- **Only one copy runs.** Starting the app again opens the existing panel.
+- **Installer instead of a portable file:** Windows notifications work reliably only with a Start menu shortcut, which the installer creates.
+- **Subject** can be edited until the session is stopped.
+
+## 11. Sharing on GitHub
+
+- **For users:** each version is a GitHub Release with one setup file.
+- **Built by GitHub, not by a personal PC:** a workflow runs the tests on every change and builds the setup file for each version. The result does not depend on anyone's machine.
+- **For developers:** Node is the only thing to install. Exact dependency versions are locked in `package-lock.json`.
+- **License:** MIT, the usual simple choice that lets anyone use and change it.
+- **macOS and Linux:** not in version 1. Electron supports them, so they remain possible later.
+
+## 12. Testing
+
+- **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, view changes (open, minimized, hidden) and the pixel drawings.
+- **Automatic start test:** GitHub starts the real app on Windows and checks that a session can run.
+- **By hand:** tray clicks, window positions, Pip above maximized and full-screen apps, clicks passing through, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.
