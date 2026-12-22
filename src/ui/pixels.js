@@ -105,10 +105,12 @@
   }
 
   // --- Owlet on the taskbar: transparent, with a dark outline so it shows on any page ---
-  const PERCH_W = 78, PERCH_H = 38;
+  const PERCH_W = 78, PERCH_H = 42, SHELF_H = 3;
   // sink: how many pixels Owlet is still below the taskbar edge (0 = fully out).
-  function perch({ mood, time, rounds, f, holding, sink }) {
-    const p = [], base = PERCH_H + sink;
+  // shelf: draw a wooden shelf to sit on, for when there is no taskbar below.
+  function perch({ mood, time, rounds, f, holding, sink, shelf }) {
+    const p = [], base = PERCH_H - (shelf ? SHELF_H + 1 : 0) + sink;
+    if (shelf) p.push(...box(4, base, PERCH_W - 5, 1, '#b07a4e'), ...box(4, base + 1, PERCH_W - 5, SHELF_H - 1, '#8a5a38'));
     const t = text(time, '#17171c'), w = t.w + 6, left = 33 - w;
     p.push(...box(left + Math.floor(w / 2) - 1, base - 8, 2, 8, '#8a5a38'), ...box(left, base - 18, w, 10, '#b07a4e'), ...box(left + 1, base - 17, w - 2, 8, '#fff1d6'));
     p.push(...t.pixels.map(([x, y, c]) => [left + 3 + x, base - 15 + y, c]));

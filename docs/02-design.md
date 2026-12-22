@@ -142,7 +142,7 @@ There is no `.env` file because the app has no secrets or machine-specific value
 ## 10. Other decisions
 
 - **Owlet on the taskbar is a second window:** transparent, frameless, always on top and never focused. Mouse clicks pass through it except on the owl, the sign and the hover buttons. It gets the same state from the main process as the panel, so there is still only one timer.
-- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side, top or hidden, Owlet sits on the bottom edge of the screen. Owlet returns to its corner when the app restarts, because nothing is saved.
+- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side or top, Owlet sits on the bottom edge of the screen. If the taskbar hides itself, Owlet sits on a small wooden shelf just above the place where it slides in, because the taskbar would otherwise cover it and catch its clicks. Owlet returns to its corner when the app restarts, because nothing is saved.
 - **Only one copy runs.** Starting the app again opens the existing panel.
 - **Installer instead of a portable file:** Windows notifications work reliably only with a Start menu shortcut, which the installer creates.
 - **Subject** can be edited until the session is stopped.

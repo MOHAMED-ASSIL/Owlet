@@ -20,6 +20,7 @@ function draw() {
     f: calm.matches ? 0 : frame,
     holding: art.propFor(state.subject),
     sink,
+    shelf: state.shelf,
   });
   for (const [x, y, color] of pixels) {
     c.fillStyle = color;
@@ -30,6 +31,7 @@ function draw() {
 owlet.onState(next => {
   if (state && next.rounds > state.rounds) cheer = 8;
   state = next;
+  document.body.classList.toggle('shelf', state.shelf);
   const [action, label] = format.mainAction(state);
   $('go').title = label;
   $('go').setAttribute('aria-label', label);
@@ -83,7 +85,7 @@ $('grab').onpointerdown = event => {
 $('grab').onpointermove = event => {
   if (!drag) return;
   const distance = event.screenX - drag.from;
-  if (Math.abs(distance) > 4) drag.moved = true;
+  if (Math.abs(distance) > 8) drag.moved = true;
   if (drag.moved) owlet.drag(distance);
 };
 $('grab').onpointerup = () => {

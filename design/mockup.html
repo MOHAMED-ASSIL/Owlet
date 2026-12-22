@@ -23,10 +23,10 @@
   .page h1 { font-size:28px; line-height:1.25; margin:0 0 16px; }
   .page h2 { font-size:20px; margin:28px 0 8px; }
   #write textarea { flex:1; width:100%; max-width:760px; margin:20px auto 0; padding:48px 64px; border:0; resize:none; background:#fff; color:#22242a; font:inherit; outline:none; }
-  .perch { position:absolute; right:8px; bottom:48px; width:234px; height:114px; pointer-events:none; z-index:2; }
+  .perch { position:absolute; right:8px; bottom:48px; width:234px; height:126px; pointer-events:none; z-index:2; }
   .icon[hidden] { display:none; }
   .perch[hidden] { display:none; }
-  .perch canvas { width:234px; height:114px; }
+  .perch canvas { width:234px; height:126px; }
   .mini { position:absolute; left:20px; bottom:0; width:156px; height:60px; pointer-events:auto; }
   #grab { position:absolute; inset:0; width:100%; background:none; border:0; border-radius:8px; cursor:pointer; touch-action:none; }
   .tools { position:absolute; right:0; bottom:100%; padding-bottom:10px; opacity:0; visibility:hidden; transition:opacity .12s .12s, visibility .12s .12s; }
@@ -83,7 +83,7 @@
   <h2>Review questions</h2><p>What drives evaporation? Why do clouds form when air rises? What happens to rain that does not flow into a river?</p>
 </article></div></section>
 <section class="app" id="write" hidden><header>My notes</header><textarea aria-label="My notes" placeholder="Type here. Owlet stays in the corner."></textarea></section>
-<div class="perch" id="perch" hidden><canvas id="owlet" width="78" height="38"></canvas><div class="mini" id="mini">
+<div class="perch" id="perch" hidden><canvas id="owlet" width="78" height="42"></canvas><div class="mini" id="mini">
   <div class="tools"><div role="toolbar" aria-label="Session"><button class="icon" id="miniGo"></button><button class="icon" id="miniStop" title="Stop session" aria-label="Stop session"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/></svg></button><button class="icon" id="miniHide" title="Hide in tray" aria-label="Hide in tray"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div></div>
   <button id="grab" aria-label="Open Owlet"></button></div></div>
 <section class="panel" id="panel" aria-label="Owlet" hidden>

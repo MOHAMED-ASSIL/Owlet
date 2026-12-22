@@ -2,11 +2,13 @@
 const MARGIN = 10;
 const TASKBAR = 48; // standard Windows taskbar height
 
-// Puts the panel in the corner of the free screen area that is nearest to the tray icon.
 // A taskbar that hides itself is not subtracted from the free area, so room is kept for when it slides in.
-function panelPosition({ bounds, workArea }, trayBounds, size) {
-  const hidesItself = workArea.width === bounds.width && workArea.height === bounds.height;
-  const gap = MARGIN + (hidesItself ? TASKBAR : 0);
+const taskbarHides = ({ bounds, workArea }) => workArea.width === bounds.width && workArea.height === bounds.height;
+
+// Puts the panel in the corner of the free screen area that is nearest to the tray icon.
+function panelPosition(display, trayBounds, size) {
+  const { workArea } = display;
+  const gap = MARGIN + (taskbarHides(display) ? TASKBAR : 0);
   const nearRight = trayBounds.x + trayBounds.width / 2 >= workArea.x + workArea.width / 2;
   const nearBottom = trayBounds.y + trayBounds.height / 2 >= workArea.y + workArea.height / 2;
   return {
@@ -16,10 +18,13 @@ function panelPosition({ bounds, workArea }, trayBounds, size) {
 }
 
 // The owl sits on the bottom edge of the free screen area, right corner first. offset: how far it was dragged.
-function perchPosition(workArea, size, offset) {
+// Above a taskbar that hides itself, or the taskbar would slide over the owl and catch its clicks.
+function perchPosition(display, size, offset) {
+  const { workArea } = display;
+  const lift = taskbarHides(display) ? TASKBAR : 0;
   const corner = workArea.x + workArea.width - size.width;
   const x = Math.round(Math.min(corner, Math.max(workArea.x, corner - 8 + offset)));
-  return { x, y: Math.round(workArea.y + workArea.height - size.height), offset: x - corner + 8 };
+  return { x, y: Math.round(workArea.y + workArea.height - size.height - lift), offset: x - corner + 8 };
 }
 
 // Turns [x, y, '#rrggbb'] pixels on a 16x16 grid into a size x size bitmap (BGRA, as Electron expects).
@@ -52,4 +57,4 @@ function iconBitmap(pixels, size) {
   return out;
 }
 
-module.exports = { panelPosition, perchPosition, iconBitmap };
+module.exports = { taskbarHides, panelPosition, perchPosition, iconBitmap };

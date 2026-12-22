@@ -15,7 +15,7 @@ test('scene and taskbar Owlet stay inside their canvas in every mood', () => {
     for (const holding of ['book', 'calculator', 'laptop', 'flask']) {
       for (let f = 0; f < 24; f++) {
         assert.ok(inside(art.scene({ mood, progress: f / 24, rounds: f, f, holding }), art.SCENE_W, art.SCENE_H));
-        assert.ok(inside(art.perch({ mood, time: '10:00:00', rounds: f, f, holding, sink: 0 }), art.PERCH_W, art.PERCH_H));
+        assert.ok(inside(art.perch({ mood, time: '10:00:00', rounds: f, f, holding, sink: 0, shelf: f % 2 === 0 }), art.PERCH_W, art.PERCH_H));
       }
     }
   }

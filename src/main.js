@@ -1,6 +1,6 @@
 const path = require('node:path');
 const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require('electron');
-const { panelPosition, perchPosition, iconBitmap } = require('./platform');
+const { taskbarHides, panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
 const format = require('./ui/format');
@@ -82,10 +82,10 @@ function placePanel() {
 }
 
 function placePerch() {
-  const { workArea, scaleFactor } = screen.getPrimaryDisplay();
-  const cell = art.perchCell(scaleFactor);
+  const display = screen.getPrimaryDisplay();
+  const cell = art.perchCell(display.scaleFactor);
   const size = { width: Math.ceil(art.PERCH_W * cell), height: Math.ceil(art.PERCH_H * cell) };
-  const { x, y, offset } = perchPosition(workArea, size, perchOffset);
+  const { x, y, offset } = perchPosition(display, size, perchOffset);
   perchOffset = offset;
   perch.setBounds({ x, y, ...size });
 }
@@ -130,7 +130,7 @@ function updatePerch() {
 // Tells the windows and the tray icon about the current state, but only when something visible changed.
 function publish() {
   if (!panel || !perch) return;
-  const now = { ...state(), perched };
+  const now = { ...state(), perched, shelf: taskbarHides(screen.getPrimaryDisplay()) };
   const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
   if (text === sent) return;
   sent = text;
