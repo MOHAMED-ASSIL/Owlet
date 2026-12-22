@@ -63,3 +63,15 @@ test('the story of a pause repeats without a jump', () => {
   const still = f => JSON.stringify([...picture(draw({ mood: 'asleep', rounds: 3, f }))]);
   assert.equal(still(branch.LOOP * 8), still(0));
 });
+
+test('without books the squirrel leaves disappointed and the owl sleeps on', () => {
+  const colors = (rounds, f, left, right, top, bottom) => new Set([...picture(draw({ mood: 'asleep', rounds, f }))]
+    .filter(([place]) => { const [x, y] = place.split(',').map(Number); return x >= left && x <= right && y >= top && y <= bottom; }).map(([, color]) => color));
+  const eyes = (rounds, f) => colors(rounds, f, 38, 52, 30, 33).has('#fff1d6');
+  assert.ok(eyes(1, 36)); // with a book, the owl wakes up
+  for (let f = 0; f < branch.LOOP; f++) {
+    assert.ok(!eyes(0, f));
+    assert.ok(!colors(0, f, 0, 67, 5, 9).has('#ff6b6b')); // never caught
+  }
+  assert.ok(colors(0, 30, 0, 30, 5, 9).has('#ffc53d')); // the question mark
+});
