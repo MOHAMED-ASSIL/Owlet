@@ -59,11 +59,11 @@ function outlined(p) {
 }
 
 // The owl, exactly as the app draws it, moved to the branch.
-const plain = (mood, f) => art.perch({ mood, time: '0', rounds: 0, f, holding: 'book' }).filter(([x]) => x >= 35);
+const plain = (mood, f) => outlined(art.owl(mood, 35, B - 17, f, 'book').filter(([x]) => mood !== 'asleep' || x <= 54));
 function owl(mood, f) {
-  return mood === 'asleep' ? asleep(f) : plain(mood, f).map(([x, y, c]) => [x - 1, y - 42 + B, c]);
+  return mood === 'asleep' ? asleep(f) : plain(mood, f);
 }
-const sleeper = (dx, dy) => plain('asleep', 0).filter(([x]) => x <= 55).map(([x, y, c]) => [x - 1 + dx, y - 42 + B + dy, c]);
+const sleeper = (dx, dy) => plain('asleep', 0).map(([x, y, c]) => [x + dx, y + dy, c]);
 const zs = (f, ...at) => outlined(at.flatMap(([x, y]) => stamp(['ssss', '..s.', '.s..', 'ssss'], x, y - (f % 4 > 1 ? 1 : 0), { s: '#dfe7ff' })));
 
 function hammock(dx) {

@@ -1,6 +1,6 @@
 # Owlet
 
-A tiny pixel owl that sits on your Windows taskbar and studies with you. **Work in progress.**
+A tiny pixel owl that sits on a branch at the edge of your screen and studies with you. **Work in progress.**
 
 ## Run from source
 

@@ -3,6 +3,7 @@ const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require
 const { panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
+const branch = require('./ui/branch');
 const format = require('./ui/format');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
@@ -15,7 +16,7 @@ let closedAt = 0;
 let sent = '';
 let look = '';
 
-// One owl in three sizes: the panel (open), on the taskbar (minimized) or only the tray icon (hidden).
+// One owl in three sizes: the panel (open), on the branch (minimized) or only the tray icon (hidden).
 let closeTo = 'minimized'; // where the owl goes when the panel closes: 'minimized' | 'hidden'
 let perched = false;
 let hideTimer = null;
@@ -81,8 +82,9 @@ function placePanel() {
 
 function placePerch() {
   const display = screen.getPrimaryDisplay();
-  const cell = art.perchCell(display.scaleFactor);
-  const size = { width: Math.ceil(art.PERCH_W * cell), height: Math.ceil(art.PERCH_H * cell) };
+  const cell = branch.cell(display.scaleFactor);
+  // Multiples of 4 are whole screen pixels at 125%, 150% and 175% too, so the window ends exactly at the screen edge.
+  const size = { width: Math.ceil(branch.W * cell / 4) * 4, height: Math.ceil(branch.H * cell / 4) * 4 };
   perch.setBounds({ ...perchPosition(display, size), ...size });
 }
 
@@ -106,7 +108,7 @@ function togglePanel() {
   else if (performance.now() - closedAt > 250) openPanel();
 }
 
-// Shows the owl on the taskbar during a session, unless the panel is open or the owl was hidden.
+// Shows the owl on its branch during a session, unless the panel is open or the owl was hidden.
 function updatePerch() {
   const next = state().phase !== 'idle' && closeTo === 'minimized' && !panel.isVisible();
   if (next !== perched) {

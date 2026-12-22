@@ -1,4 +1,4 @@
-// The small owl. It only shows the state: it has no controls and sends nothing back.
+// The small owl on its branch. It only shows the state: it has no controls and sends nothing back.
 const body = document.body;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CHEER_FRAMES = 8;
@@ -9,8 +9,8 @@ let cheer = 0;
 function draw() {
   if (!state) return;
   const c = document.getElementById('owl').getContext('2d');
-  c.clearRect(0, 0, art.PERCH_W, art.PERCH_H);
-  const pixels = art.perch({
+  c.clearRect(0, 0, branch.W, branch.H);
+  const pixels = branch.draw({
     mood: format.mood(state, cheer),
     time: format.clock(state.seconds),
     rounds: state.rounds,
@@ -31,7 +31,10 @@ owlet.onState(next => {
 });
 
 function fitToScreen() {
-  body.style.setProperty('--cell', art.perchCell(devicePixelRatio) + 'px');
+  const cell = branch.cell(devicePixelRatio);
+  body.style.setProperty('--cell', cell + 'px');
+  // Start on a whole screen pixel, and let the branch touch the edge of the screen.
+  body.style.setProperty('--left', Math.ceil((innerWidth - branch.W * cell) * devicePixelRatio) / devicePixelRatio + 'px');
 }
 addEventListener('resize', fitToScreen);
 fitToScreen();

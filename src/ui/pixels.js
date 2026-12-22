@@ -104,27 +104,6 @@
     return { pixels: p, w: x - 1, h: 5 };
   }
 
-  // --- Owlet on the taskbar: transparent, with a dark outline so it shows on any page ---
-  const PERCH_W = 78, PERCH_H = 42;
-  function perch({ mood, time, rounds, f, holding }) {
-    const p = [], base = PERCH_H;
-    const t = text(time, '#17171c'), w = t.w + 6, left = 33 - w;
-    p.push(...box(left + Math.floor(w / 2) - 1, base - 8, 2, 8, '#8a5a38'), ...box(left, base - 18, w, 10, '#b07a4e'), ...box(left + 1, base - 17, w - 2, 8, '#fff1d6'));
-    p.push(...t.pixels.map(([x, y, c]) => [left + 3 + x, base - 15 + y, c]));
-    for (let i = 0; i < Math.min(rounds, 8); i++) {
-      const x = 61 + [0, 1, 0, 2, 1][i % 5], y = base - 2 - i * 2;
-      p.push(...box(x, y, 12, 2, SPINES[i % 5]), ...box(x + 10, y, 2, 1, '#fff1d6'), ...box(x + 2, y, 1, 2, '#ffffff'));
-    }
-    p.push(...owl(mood, 36, base - 17, f, holding));
-    const used = new Set(p.map(([x, y]) => x + ',' + y)), edge = [];
-    for (const [x, y] of p) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
-      if (!used.has(x + dx + ',' + (y + dy))) edge.push([x + dx, y + dy, '#17171c']);
-    return [...edge, ...p].filter(([x, y]) => x >= 0 && y >= 0 && x < PERCH_W && y < PERCH_H);
-  }
-
-  // Size of one drawn pixel for the taskbar owl: about 3, but always whole screen pixels, so it stays sharp.
-  const perchCell = scale => Math.round(3 * scale) / scale;
-
-  const api = { perch, perchCell, propFor, PERCH_W, PERCH_H, icon, scene, text, SCENE_W: W, SCENE_H: H };
+  const api = { box, stamp, owl, SPINES, propFor, icon, scene, text, SCENE_W: W, SCENE_H: H };
   if (typeof module !== 'undefined') module.exports = api; else root.art = api;
 })(this);

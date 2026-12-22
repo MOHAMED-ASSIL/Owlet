@@ -17,9 +17,9 @@ function panelPosition(display, trayBounds, size) {
   };
 }
 
-// The small owl, in the bottom right corner of the free screen area.
+// The branch grows from the right edge, below the window buttons and the address bar of a maximized browser.
 function perchPosition({ workArea }, size) {
-  return { x: Math.round(workArea.x + workArea.width - size.width - 8), y: Math.round(workArea.y + workArea.height - size.height) };
+  return { x: Math.round(workArea.x + workArea.width - size.width), y: Math.round(workArea.y + 88) };
 }
 
 // Turns [x, y, '#rrggbb'] pixels on a 16x16 grid into a size x size bitmap (BGRA, as Electron expects).

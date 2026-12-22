@@ -44,11 +44,12 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 - [x] Subject props
 - [x] Agree on the new design with a mockup
 - [x] **Step 1, clean up:** remove the hover buttons, dragging, window shape, shelf and taskbar positions, with their tests
-- [ ] **Step 2, place:** show the branch at the right edge, with every click passing through
-- [ ] **Step 3, draw:** branch, leaves, sign, books and the owl in each state, with tests
+- [x] **Step 2, place:** show the branch at the right edge, with every click passing through
+- [x] **Step 3, draw:** branch, leaves, sign, books and the owl in each state, with tests
 - [ ] **Step 4, fade:** almost invisible when the mouse comes near
 - [ ] **Step 5, pause:** hammock and squirrel, with tests that the round count never changes
-- [ ] Test at 100%, 125% and 150% scaling, and above a maximized and a full-screen PDF, a text editor and a video
+- [x] Test at 100%, 125%, 150% and 200% scaling (at 175% the window can end 1 unit past the edge, which is not visible on one screen)
+- [ ] Test above a maximized and a full-screen PDF, a text editor and a video
 
 **Check after each step.** At the end: read a PDF and type a document with the branch on screen. (F11 to F16, F18)
 

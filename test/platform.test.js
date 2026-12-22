@@ -23,8 +23,11 @@ test('panel stays on a second screen with negative coordinates', () => {
   assert.deepEqual(panelPosition(display, icon(-100, 990), size), { x: -300, y: 744 });
 });
 
-test('the small owl stays in the corner of the free area', () => {
-  assert.deepEqual(perchPosition({ workArea: { x: 0, y: 0, width: 1920, height: 1032 } }, { width: 234, height: 126 }), { x: 1678, y: 906 });
+test('the branch touches the right edge, below the window buttons, for every taskbar position', () => {
+  const at = workArea => perchPosition({ workArea }, { width: 204, height: 144 });
+  assert.deepEqual(at({ x: 0, y: 0, width: 1920, height: 1032 }), { x: 1716, y: 88 }); // bottom
+  assert.deepEqual(at({ x: 0, y: 48, width: 1920, height: 1032 }), { x: 1716, y: 136 }); // top
+  assert.deepEqual(at({ x: 0, y: 0, width: 1858, height: 1080 }), { x: 1654, y: 88 }); // right
 });
 
 test('icon bitmap is sharp at 16 px and doubled at 32 px', () => {
