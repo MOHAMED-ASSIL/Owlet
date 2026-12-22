@@ -4,9 +4,6 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('owlet', {
   onState: callback => ipcRenderer.on('state', (event, state) => callback(state)),
   act: (name, value) => ipcRenderer.send('act', name, value),
-  view: name => ipcRenderer.send('view', name), // 'open' | 'minimize' | 'hide'
-  setHeight: height => ipcRenderer.send('height', height), // panel only
-  showTools: () => ipcRenderer.send('tools'), // taskbar owl only
-  grab: () => ipcRenderer.send('grab'),
-  drag: distance => ipcRenderer.send('drag', distance),
+  view: name => ipcRenderer.send('view', name), // 'minimize' | 'hide'
+  setHeight: height => ipcRenderer.send('height', height),
 });

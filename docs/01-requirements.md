@@ -1,6 +1,6 @@
 # Owlet: Requirements
 
-Status: final 2026-12-22; **changed the same day: Owlet moves from the taskbar to a branch, in review**
+Status: **final 2026-12-22**, including the change from the taskbar to a branch
 
 ## 1. Problem
 
@@ -12,10 +12,10 @@ Starting to study is hard, and it is easy to lose track of how long you really s
 
 - Clicking the tray icon opens a tiny terminal-style panel, right next to the icon, like the Windows clock flyout.
 - When a session starts, the panel closes and Owlet **sits on a branch** that grows from the right edge of the screen, on top of whatever is open, with a hanging sign that shows the time.
-- Owlet reacts: it studies with you, has a hot drink on breaks and jumps when you finish a round. When you pause, it sleeps in a hammock while a squirrel tries to steal an acorn.
-- A bar fills over **25 minutes** of focus. Each full bar is a **round**, and each round adds an acorn to Owlet's branch.
+- Owlet reacts: it studies with you, has a hot drink on breaks and jumps when you finish a round. When you pause, it sleeps in a hammock while a squirrel tries to steal a book.
+- A bar fills over **25 minutes** of focus. Each full bar is a **round**, and each round adds a book to Owlet's branch.
 
-The motivation is a companion that wakes up when you work, a row of acorns that shows your effort, and a bar that is never far from full.
+The motivation is a companion that wakes up when you work, a row of books that shows your effort, and a bar that is never far from full.
 
 ## 3. Users
 
@@ -43,12 +43,12 @@ The motivation is a companion that wakes up when you work, a row of acorns that 
 | F10 | After the first finished session, the panel also shows total focus time and the list of sessions (subject and duration) since the app was opened. |
 | F11 | During a session, **Minimize** turns the panel into Owlet on the branch, and **Hide in tray** leaves only the icon. Clicking elsewhere returns to whichever of the two was used last. |
 | | **Owlet on the branch (Owlet minimized)** |
-| F12 | Starting a session minimizes the panel. Owlet then sits on a branch at the right edge of the screen, below the window buttons, with the time and one acorn per round (up to 8 are drawn), above other windows such as a PDF or a document. |
+| F12 | Starting a session minimizes the panel. Owlet then sits on a branch at the right edge of the screen, below the window buttons, with the time and one book per round (up to 8 are drawn), above other windows such as a PDF or a document. |
 | F13 | Owlet on the branch is only for looking: it has no buttons and cannot be dragged. Every click passes through it to the window below. |
 | F14 | When the mouse comes near, Owlet becomes almost invisible, and it returns when the mouse leaves. |
 | F15 | Owlet never takes keyboard focus. |
 | F16 | What Owlet holds depends on the subject: a calculator, a laptop, a flask, or a book by default. |
-| F18 | While paused, or while Pomodoro waits for the next start, Owlet sleeps in a hammock and a squirrel tries to steal an acorn. Owlet opens its eyes, and the squirrel puts it back and runs away. The round count never changes. |
+| F18 | While paused, or while Pomodoro waits for the next start, Owlet sleeps in a hammock and a squirrel tries to steal a book. Owlet opens its eyes, and the squirrel puts it back and runs away. The round count never changes. |
 | | **Notifications** |
 | F17 | A Windows notification appears when a Pomodoro focus or break period ends, and when a round completes in stopwatch mode. |
 
@@ -73,7 +73,7 @@ The motivation is a companion that wakes up when you work, a row of acorns that 
 
 **S2. See my effort.** As a student, I want Owlet to react while I study so that I feel like continuing.
 - Starting a session wakes Owlet up, in the tray and on the branch.
-- After 25 minutes of focus in a session, the round count goes up by one, Owlet jumps and an acorn is added.
+- After 25 minutes of focus in a session, the round count goes up by one, Owlet jumps and a book is added.
 - While paused, Owlet sleeps. While paused or on break, the bar does not move.
 
 **S3. Study in Pomodoros.** As a student, I want timed focus and breaks so that I rest regularly.

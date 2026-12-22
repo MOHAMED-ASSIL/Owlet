@@ -17,14 +17,9 @@ function panelPosition(display, trayBounds, size) {
   };
 }
 
-// The owl sits on the bottom edge of the free screen area, right corner first. offset: how far it was dragged.
-// Above a taskbar that hides itself, or the taskbar would slide over the owl and catch its clicks.
-function perchPosition(display, size, offset) {
-  const { workArea } = display;
-  const lift = taskbarHides(display) ? TASKBAR : 0;
-  const corner = workArea.x + workArea.width - size.width;
-  const x = Math.round(Math.min(corner, Math.max(workArea.x, corner - 8 + offset)));
-  return { x, y: Math.round(workArea.y + workArea.height - size.height - lift), offset: x - corner + 8 };
+// The small owl, in the bottom right corner of the free screen area.
+function perchPosition({ workArea }, size) {
+  return { x: Math.round(workArea.x + workArea.width - size.width - 8), y: Math.round(workArea.y + workArea.height - size.height) };
 }
 
 // Turns [x, y, '#rrggbb'] pixels on a 16x16 grid into a size x size bitmap (BGRA, as Electron expects).
@@ -57,4 +52,4 @@ function iconBitmap(pixels, size) {
   return out;
 }
 
-module.exports = { taskbarHides, panelPosition, perchPosition, iconBitmap };
+module.exports = { panelPosition, perchPosition, iconBitmap };

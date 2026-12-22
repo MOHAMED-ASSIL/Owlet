@@ -1,6 +1,6 @@
 const path = require('node:path');
 const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require('electron');
-const { taskbarHides, panelPosition, perchPosition, iconBitmap } = require('./platform');
+const { panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
 const format = require('./ui/format');
@@ -19,11 +19,6 @@ let look = '';
 let closeTo = 'minimized'; // where the owl goes when the panel closes: 'minimized' | 'hidden'
 let perched = false;
 let hideTimer = null;
-let perchOffset = 0; // how far the owl was dragged from its corner
-let grabbedAt = 0;
-let tools = false; // the buttons above the owl are showing
-let shape = []; // the parts of the taskbar window that exist
-let shaped = '';
 
 const state = () => session.state(performance.now());
 
@@ -71,25 +66,8 @@ function createPanel() {
 function createPerch() {
   perch = createWindow('perch.html', { transparent: true, backgroundColor: '#00000000', hasShadow: false, focusable: false }, { backgroundThrottling: false });
   perch.setAlwaysOnTop(true, 'screen-saver'); // the highest level, to stay above maximized windows
+  perch.setIgnoreMouseEvents(true); // only for looking: every click reaches the window behind
   placePerch();
-}
-
-// Gives the window the outline of the owl, so clicks beside it reach the window behind.
-function shapePerch(rounds) {
-  const display = screen.getPrimaryDisplay();
-  const cell = art.perchCell(display.scaleFactor);
-  const shelf = taskbarHides(display);
-  const key = `${Math.min(rounds, 8)} ${tools} ${shelf} ${cell}`;
-  if (key === shaped) return;
-  shaped = key;
-  shape = art.perchShape({ rounds, tools, shelf }, cell);
-  perch.setShape(shape);
-}
-
-// Asks for the real position: changing the shape can make Windows report that the mouse left when it did not.
-function mouseOnPerch() {
-  const mouse = screen.getCursorScreenPoint(), { x, y } = perch.getBounds();
-  return shape.some(r => mouse.x >= x + r.x && mouse.x < x + r.x + r.width && mouse.y >= y + r.y && mouse.y < y + r.y + r.height);
 }
 
 function placePanel() {
@@ -105,9 +83,7 @@ function placePerch() {
   const display = screen.getPrimaryDisplay();
   const cell = art.perchCell(display.scaleFactor);
   const size = { width: Math.ceil(art.PERCH_W * cell), height: Math.ceil(art.PERCH_H * cell) };
-  const { x, y, offset } = perchPosition(display, size, perchOffset);
-  perchOffset = offset;
-  perch.setBounds({ x, y, ...size });
+  perch.setBounds({ ...perchPosition(display, size), ...size });
 }
 
 function openPanel() {
@@ -140,7 +116,6 @@ function updatePerch() {
       placePerch();
       perch.showInactive();
     } else {
-      tools = false;
       hideTimer = setTimeout(() => perch.hide(), FADE_MS);
     }
   }
@@ -150,11 +125,10 @@ function updatePerch() {
 // Tells the windows and the tray icon about the current state, but only when something visible changed.
 function publish() {
   if (!panel || !perch) return;
-  const now = { ...state(), perched, tools, shelf: taskbarHides(screen.getPrimaryDisplay()) };
+  const now = { ...state(), perched };
   const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
   if (text === sent) return;
   sent = text;
-  shapePerch(now.rounds);
   for (const window of [panel, perch]) window.webContents.send('state', now);
   tray.setToolTip(now.phase === 'idle' ? 'Owlet' : `Owlet: ${format.label(now)}, ${format.clock(now.seconds)}`);
   const nextLook = { focus: 'awake', break: 'break', asleep: 'asleep' }[format.mood(now)];
@@ -165,39 +139,30 @@ function publish() {
 }
 
 function listenToWindows() {
-  // Messages only count when they come from the window that may send them.
-  const on = (channel, windows, handler) => ipcMain.on(channel, (event, ...values) => {
-    if (windows.some(window => event.sender === window.webContents)) handler(event.sender === perch.webContents, ...values);
+  // Only the panel has controls, so messages from anywhere else are ignored.
+  const on = (channel, handler) => ipcMain.on(channel, (event, ...values) => {
+    if (event.sender === panel.webContents) handler(...values);
   });
-  on('act', [panel, perch], (fromPerch, name, value) => {
+  on('act', (name, value) => {
     const { phase } = state();
     session.act(name, performance.now(), value);
     if (name === 'start' && phase !== state().phase) {
       if (phase === 'idle') closeTo = 'minimized';
       closePanel(); // out of the way: time to study
     }
-    if (name === 'stop' && fromPerch) openPanel(); // show the summary
     updatePerch();
   });
-  on('view', [panel, perch], (fromPerch, name) => {
-    if (name === 'open') return openPanel();
+  on('view', name => {
     if (name === 'minimize') closeTo = 'minimized';
     else if (name === 'hide') closeTo = 'hidden';
     else return;
     closePanel();
     updatePerch();
   });
-  on('height', [panel], (fromPerch, height) => {
+  on('height', height => {
     if (!(height > 0)) return;
     PANEL.height = Math.min(Math.ceil(height), 600);
     placePanel();
-  });
-  on('tools', [perch], () => { tools = perched; publish(); });
-  on('grab', [perch], () => { grabbedAt = perchOffset; });
-  on('drag', [perch], (fromPerch, distance) => {
-    if (!Number.isFinite(distance)) return;
-    perchOffset = grabbedAt + distance;
-    placePerch();
   });
 }
 
@@ -224,12 +189,10 @@ if (!app.requestSingleInstanceLock()) {
     screen.on('display-metrics-changed', () => {
       tray.setImage(trayIcon());
       placePerch();
-      shapePerch(state().rounds);
       if (panel.isVisible()) placePanel();
     });
     setInterval(() => {
       session.tick(performance.now());
-      if (tools && !mouseOnPerch()) tools = false;
       publish();
     }, 250);
   });

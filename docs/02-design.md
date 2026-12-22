@@ -1,6 +1,6 @@
 # Owlet: System Design
 
-Status: final 2026-12-22; **changed the same day: Owlet moves from the taskbar to a branch, in review**
+Status: **final 2026-12-22**, including the change from the taskbar to a branch
 Based on: `01-requirements.md`
 
 ## 1. Technology
@@ -50,7 +50,7 @@ Main process                              Renderers (one per window)
 | `perch.html/.css/.js` | Owlet on the branch (Owlet minimized). Only draws, has no controls. |
 | `format.js` | How a state is put into words and moods. Shared by the tray and both windows. |
 | `pixels.js` | Drawings used by the tray and both windows: tray icon, owl, props, panel scene and digits. |
-| `branch.js` | The branch: wood, leaves, sign, acorns, hammock and the squirrel's story. |
+| `branch.js` | The branch: wood, leaves, sign, books, hammock and the squirrel's story. |
 
 ## 4. Data model (in memory only)
 
@@ -106,8 +106,8 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
 - **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Owlet on the branch:** the same pixel owl on a branch from the right edge, 204x144 px, on a transparent background with a dark outline. A wooden sign with the time hangs on two ropes, and up to 8 acorns stand on the branch.
-- **While paused:** a story of about 23 seconds that repeats. The squirrel looks around the trunk, tiptoes to the acorns and walks off with one. Owlet opens one eye, then both, and the squirrel freezes, brings it back and runs away. It is only a drawing: the round count is not touched.
+- **Owlet on the branch:** the same pixel owl on a branch from the right edge, 204x144 px, on a transparent background with a dark outline. A wooden sign with the time hangs on two ropes, and up to 8 books stand on the branch.
+- **While paused:** a story of about 23 seconds that repeats. The squirrel looks around the trunk, tiptoes to the books and walks off with one. Owlet opens one eye, then both, and the squirrel freezes, brings it back and runs away. It is only a drawing: the round count is not touched.
 - **Style:** the first flat pixel version. Realistic, smooth cartoon and shaded pixel versions were tried and rejected, so do not restyle the owl without a good reason.
 - There is one Owlet in three sizes:
 

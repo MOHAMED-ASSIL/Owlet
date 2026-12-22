@@ -37,7 +37,6 @@
 <div class="page"><article id="text"></article></div>
 <div class="task">
   <span>Owl</span><button data-k="mood" data-v="focus">studying</button><button data-k="mood" data-v="asleep">paused</button><button data-k="mood" data-v="break">break</button><button data-k="mood" data-v="cheer">round done</button>
-  <span>Rounds as</span><button data-k="kind" data-v="acorns">acorns</button><button data-k="kind" data-v="row">books in a row</button><button data-k="kind" data-v="pile">pile of books</button>
   <span>Rounds</span><button data-k="rounds" data-v="0">0</button><button data-k="rounds" data-v="3">3</button><button data-k="rounds" data-v="8">8</button>
   <span>Page</span><button data-k="page" data-v="light">light</button><button data-k="page" data-v="dark">dark</button>
 </div>
@@ -47,7 +46,7 @@
 const W = 68, H = 48, B = 22, CELL = 3; // B: the row where the branch starts
 const LINE = '#17171c', WOOD = ['#b07a4e', '#8a5a38', '#5f3c27'], LEAF = ['#7ed07f', '#3f9a5a'];
 const TIMES = { focus: '24:31', asleep: '24:31', break: '04:12', cheer: '25:00' };
-const s = { mood: 'focus', kind: 'acorns', rounds: 3, page: 'light' };
+const s = { mood: 'focus', rounds: 3, page: 'light' };
 const box = (x, y, w, h, c) => Array.from({ length: w * h }, (_, i) => [x + i % w, y + Math.floor(i / w), c]);
 const stamp = (rows, x, y, colors) => rows.flatMap((r, j) => [...r].flatMap((ch, i) => colors[ch] ? [[x + i, y + j, colors[ch]]] : []));
 const leaf = (x, y, flip) => stamp(flip ? ['ab..', 'aabb', '.abb'] : ['..ab', 'aabb', 'aab.'], x, y, { a: LEAF[0], b: LEAF[1] });
@@ -60,7 +59,7 @@ function outlined(p) {
 }
 
 // The owl, exactly as the app draws it, moved to the branch.
-const plain = (mood, f) => art.perch({ mood, time: '0', rounds: 0, f, holding: 'book', shelf: false }).filter(([x]) => x >= 35);
+const plain = (mood, f) => art.perch({ mood, time: '0', rounds: 0, f, holding: 'book' }).filter(([x]) => x >= 35);
 function owl(mood, f) {
   return mood === 'asleep' ? asleep(f) : plain(mood, f).map(([x, y, c]) => [x - 1, y - 42 + B, c]);
 }
@@ -77,27 +76,26 @@ function hammock(dx) {
   return [...outlined(ropes), ...sleeper(dx, 21), ...outlined(cloth)];
 }
 
-// --- The acorn thief: a squirrel tries to steal an acorn while the owl sleeps, and never gets away with it ---
+// --- The book thief: a squirrel tries to steal a book while the owl sleeps, and never gets away with it ---
 const SQUIRREL = ['........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..', '..coooootttt..', '..occooooott..', '..oocooooo....'];
 const FUR = { o: '#d9713f', t: '#a84e2c', l: '#f0a06a', c: '#fff1d6', k: LINE };
-const NUT = ['ccc', 'nmn', 'nnm', '.n.'], NUTS = { c: '#7a4a2a', n: '#e09a4a', m: '#c47a30' };
 const flip = rows => rows.map(row => [...row].reverse().join(''));
 const between = (t, t0, t1, a, b) => Math.round(a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
 const LOOP = 66;
 function thief(t) {
-  const goal = s.kind === 'pile' ? (s.rounds ? 18 : 3) : 3 + s.rounds * 4, caught = between(1, 0, 2, goal, 62);
-  let x, right = false, walking = false, nut = false;
+  const goal = 3 + s.rounds * 4, caught = between(1, 0, 2, goal, 62);
+  let x, right = false, walking = false, book = false;
   if (t < 5) return null;
   if (t < 10) x = between(t, 5, 7, 68, 60);                                   // peeks around the trunk
-  else if (t < 20) { x = between(t, 10, 20, 60, goal); walking = true; }      // tiptoes to the acorns
+  else if (t < 20) { x = between(t, 10, 20, 60, goal); walking = true; }      // tiptoes to the books
   else if (t < 25) x = goal;
-  else if (t < 32) { x = between(t, 25, 32, goal, caught); right = walking = nut = true; } // walks off with one
-  else if (t < 41) { x = caught; right = t < 36; nut = true; }                // caught: does not move
-  else if (t < 48) { x = between(t, 41, 48, caught, goal); walking = nut = true; } // brings it back
+  else if (t < 32) { x = between(t, 25, 32, goal, caught); right = walking = book = true; } // walks off with one
+  else if (t < 41) { x = caught; right = t < 36; book = true; }                // caught: does not move
+  else if (t < 48) { x = between(t, 41, 48, caught, goal); walking = book = true; } // brings it back
   else if (t < 52) x = goal;
   else if (t < 60) { x = between(t, 52, 60, goal, 70); right = walking = true; } // runs away
   else return null;
-  return { x, right, walking, nut: nut && s.rounds > 0, spotted: t >= 32 && t < 41 };
+  return { x, right, walking, book: book && s.rounds > 0, spotted: t >= 32 && t < 41 };
 }
 
 function asleep(f) {
@@ -106,7 +104,7 @@ function asleep(f) {
     else p.push(...zs(f, [60, B + 8], [63, B + 14]));
     if (q) {
       const rows = [...SQUIRREL, q.walking && f % 2 ? '...oo.oo......' : '..oo..ooo.....'], body = stamp(q.right ? flip(rows) : rows, q.x, B - 10, FUR);
-      if (q.nut) body.push(...(s.kind === 'acorns' ? stamp(NUT, q.right ? q.x + 13 : q.x - 2, B - 7, NUTS) : lying(q.right ? q.x + 12 : q.x - 6, B - 6, 8, s.rounds - 1)));
+      if (q.book) body.push(...lying(q.right ? q.x + 12 : q.x - 6, B - 6, 8, s.rounds - 1));
       p.push(...outlined(body));
       if (q.spotted) p.push(...outlined(stamp(['r', 'r', 'r', '.', 'r'], q.x + (q.right ? 11 : 2), B - 17, { r: '#ff6b6b' })));
     }
@@ -134,9 +132,8 @@ const SPINES = ['#ff6b6b', '#ffc53d', '#22b8a6', '#4aa8ff', '#ff9e4f']; // the c
 const lying = (x, y, w, i) => [...box(x, y, w, 2, SPINES[i % 5]), ...box(x + w - 2, y, 2, 1, '#fff1d6'), ...box(x + 2, y, 1, 2, '#ffffff')];
 const standing = (x, i) => { const h = [9, 7, 8, 10, 8][i % 5]; return [...box(x, B - h, 3, h, SPINES[i % 5]), ...box(x, B - h + 2, 3, 1, '#ffffff')]; };
 function rounds() {
-  const stolen = s.mood === 'asleep' && (thief(f % LOOP) || {}).nut ? 1 : 0;
-  return outlined(Array.from({ length: s.rounds - stolen }, (_, i) => s.kind === 'acorns' ? stamp(NUT, 2 + i * 4, B - 4, NUTS)
-    : s.kind === 'row' ? standing(2 + i * 4, i) : lying(3 + [0, 1, 0, 2, 1][i % 5], B - 2 - i * 2, 12, i)).flat());
+  const stolen = s.mood === 'asleep' && (thief(f % LOOP) || {}).book ? 1 : 0;
+  return outlined(Array.from({ length: s.rounds - stolen }, (_, i) => standing(2 + i * 4, i)).flat());
 }
 const leaves = () => outlined([...leaf(60, B - 6), ...leaf(63, B - 10), ...(s.mood === 'asleep' ? [] : leaf(59, B + 4, true))]);
 

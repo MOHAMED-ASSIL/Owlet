@@ -1,4 +1,4 @@
-// How a state is put into words and moods, shared by the tray, the panel and the taskbar owl.
+// How a state is put into words and moods, shared by the tray, the panel and the small owl.
 (function (root) {
   const pad = n => String(n).padStart(2, '0');
 

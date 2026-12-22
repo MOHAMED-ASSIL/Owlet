@@ -1,6 +1,6 @@
 # Owlet: Build Plan
 
-Status: final 2026-12-22; **changed the same day: Owlet moves from the taskbar to a branch, in review**
+Status: **final 2026-12-22**, including the change from the taskbar to a branch
 Based on: `01-requirements.md` and `02-design.md`
 
 Each milestone ends with something you can try, and one or more git commits. We move on when it works.
@@ -43,9 +43,9 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 - [x] Three sizes: open, minimized, hidden in tray
 - [x] Subject props
 - [x] Agree on the new design with a mockup
-- [ ] **Step 1, clean up:** remove the hover buttons, dragging, window shape, shelf and taskbar positions, with their tests
+- [x] **Step 1, clean up:** remove the hover buttons, dragging, window shape, shelf and taskbar positions, with their tests
 - [ ] **Step 2, place:** show the branch at the right edge, with every click passing through
-- [ ] **Step 3, draw:** branch, leaves, sign, acorns and the owl in each state, with tests
+- [ ] **Step 3, draw:** branch, leaves, sign, books and the owl in each state, with tests
 - [ ] **Step 4, fade:** almost invisible when the mouse comes near
 - [ ] **Step 5, pause:** hammock and squirrel, with tests that the round count never changes
 - [ ] Test at 100%, 125% and 150% scaling, and above a maximized and a full-screen PDF, a text editor and a video

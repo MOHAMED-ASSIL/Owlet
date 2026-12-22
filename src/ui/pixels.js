@@ -105,11 +105,9 @@
   }
 
   // --- Owlet on the taskbar: transparent, with a dark outline so it shows on any page ---
-  const PERCH_W = 78, PERCH_H = 42, SHELF_H = 3;
-  // shelf: draw a wooden shelf to sit on, for when there is no taskbar below.
-  function perch({ mood, time, rounds, f, holding, shelf }) {
-    const p = [], base = PERCH_H - (shelf ? SHELF_H + 1 : 0);
-    if (shelf) p.push(...box(4, base, PERCH_W - 5, 1, '#b07a4e'), ...box(4, base + 1, PERCH_W - 5, SHELF_H - 1, '#8a5a38'));
+  const PERCH_W = 78, PERCH_H = 42;
+  function perch({ mood, time, rounds, f, holding }) {
+    const p = [], base = PERCH_H;
     const t = text(time, '#17171c'), w = t.w + 6, left = 33 - w;
     p.push(...box(left + Math.floor(w / 2) - 1, base - 8, 2, 8, '#8a5a38'), ...box(left, base - 18, w, 10, '#b07a4e'), ...box(left + 1, base - 17, w - 2, 8, '#fff1d6'));
     p.push(...t.pixels.map(([x, y, c]) => [left + 3 + x, base - 15 + y, c]));
@@ -124,19 +122,9 @@
     return [...edge, ...p].filter(([x, y]) => x >= 0 && y >= 0 && x < PERCH_W && y < PERCH_H);
   }
 
-  // The parts of the taskbar window that exist, in screen units: everything else is not there for the mouse either.
-  function perchShape({ rounds, tools, shelf }, cell) {
-    const g = PERCH_H - (shelf ? SHELF_H + 1 : 0), high = Math.min(rounds, 8) * 2;
-    const parts = [[0, g - 19, 35, 12], [12, g - 9, 12, 9], [34, g - 22, 25, 22], [56, g - 24, 11, 24]]; // sign, post, owl, z's and steam
-    if (high) parts.push([60, g - high - 1, 15, high + 1]);
-    if (shelf) parts.push([0, g - 1, PERCH_W, SHELF_H + 2]);
-    if (tools) parts.push([59 - 112 / cell, 0, 113 / cell, g - 17]);
-    return parts.map(([x, y, w, h]) => ({ x: Math.max(0, Math.floor(x * cell)), y: Math.max(0, Math.floor(y * cell)), width: Math.ceil(w * cell) + 1, height: Math.ceil(h * cell) + 1 }));
-  }
-
   // Size of one drawn pixel for the taskbar owl: about 3, but always whole screen pixels, so it stays sharp.
   const perchCell = scale => Math.round(3 * scale) / scale;
 
-  const api = { perch, perchCell, perchShape, propFor, PERCH_W, PERCH_H, icon, scene, text, SCENE_W: W, SCENE_H: H };
+  const api = { perch, perchCell, propFor, PERCH_W, PERCH_H, icon, scene, text, SCENE_W: W, SCENE_H: H };
   if (typeof module !== 'undefined') module.exports = api; else root.art = api;
 })(this);

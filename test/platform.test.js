@@ -23,18 +23,8 @@ test('panel stays on a second screen with negative coordinates', () => {
   assert.deepEqual(panelPosition(display, icon(-100, 990), size), { x: -300, y: 744 });
 });
 
-test('the owl sits in the bottom right corner and cannot be dragged off the screen', () => {
-  const area = { bounds: full, workArea: { x: 0, y: 0, width: 1920, height: 1032 } };
-  const owl = { width: 234, height: 114 };
-  assert.deepEqual(perchPosition(area, owl, 0), { x: 1678, y: 918, offset: 0 });
-  assert.deepEqual(perchPosition(area, owl, -300), { x: 1378, y: 918, offset: -300 });
-  assert.equal(perchPosition(area, owl, -9999).x, 0);
-  assert.equal(perchPosition(area, owl, 9999).x, 1686);
-});
-
-test('the owl stays above the place where a hidden taskbar slides in', () => {
-  const owl = { width: 234, height: 126 };
-  assert.equal(perchPosition({ bounds: full, workArea: full }, owl, 0).y + owl.height, 1080 - 48);
+test('the small owl stays in the corner of the free area', () => {
+  assert.deepEqual(perchPosition({ workArea: { x: 0, y: 0, width: 1920, height: 1032 } }, { width: 234, height: 126 }), { x: 1678, y: 906 });
 });
 
 test('icon bitmap is sharp at 16 px and doubled at 32 px', () => {
