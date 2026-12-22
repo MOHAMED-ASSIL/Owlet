@@ -39,17 +39,22 @@ function createPanel() {
     if (!app.isQuitting) { event.preventDefault(); closePanel(); } // Alt+F4 hides, only Quit quits
   });
   // Windows often hides new tray icons, so show the panel at start to make clear that Pip is running.
-  panel.once('ready-to-show', openPanel);
+  // It opens without focus, so it stays until it has been clicked or closed.
+  panel.once('ready-to-show', () => { placePanel(); panel.showInactive(); });
   panel.loadFile(path.join(__dirname, 'ui', 'panel.html'));
 }
 
-function openPanel() {
+function placePanel() {
   let trayBounds = tray.getBounds();
   if (!trayBounds.width) { // Windows may not have placed the icon yet: assume the usual corner
     const { bounds } = screen.getPrimaryDisplay();
     trayBounds = { x: bounds.x + bounds.width - 1, y: bounds.y + bounds.height - 1, width: 1, height: 1 };
   }
   panel.setBounds({ ...panelPosition(screen.getDisplayMatching(trayBounds), trayBounds, PANEL), ...PANEL });
+}
+
+function openPanel() {
+  placePanel();
   panel.show();
   panel.focus();
 }
