@@ -13,6 +13,8 @@ npm start
 
 The panel opens, and a small grey owl appears next to the clock. Windows often hides new icons: click the **^** arrow near the clock and drag the owl out next to it.
 
+If there is no **^** arrow, open Windows **Settings > Personalization > Taskbar > Other system tray icons** and turn on **Pip** (listed as **Electron** when run from source).
+
 - **Click** the owl to open or close the panel.
 - **Right-click** it for Open and Quit.
 
