@@ -38,7 +38,7 @@
 <div class="page"><article id="text"></article></div>
 <div class="task">
   <span>Owl</span><button data-k="mood" data-v="focus">studying</button><button data-k="mood" data-v="asleep">paused</button><button data-k="mood" data-v="break">break</button><button data-k="mood" data-v="cheer">round done</button>
-  <span>Rounds</span><button data-k="rounds" data-v="0">0</button><button data-k="rounds" data-v="3">3</button><button data-k="rounds" data-v="4">4</button><button data-k="rounds" data-v="8">8</button>
+  <span>Rounds</span><button data-k="rounds" data-v="0">0</button><button data-k="rounds" data-v="3">3</button><button data-k="rounds" data-v="8">8</button>
   <span>Page</span><button data-k="page" data-v="light">light</button><button data-k="page" data-v="dark">dark</button>
 </div>
 <canvas id="owl"></canvas>
@@ -74,7 +74,7 @@ document.getElementById('text').innerHTML = '<h1>The cell and its parts</h1>' + 
 draw();
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let half = false;
-  setInterval(() => { half = !half; const lively = s.mood === 'asleep' || s.mood === 'cheer'; if (half && !lively) return; f += lively ? .5 : 1; if (s.mood === 'cheer' && f >= 18) f = 0; draw(); }, 175);
+  setInterval(() => { half = !half; const lively = s.mood === 'asleep' || s.mood === 'cheer'; if (half && !lively) return; f += lively ? .5 : 1; if (s.mood === 'cheer' && f >= 13) f = 0; draw(); }, 175);
 }
 </script>
 </body>

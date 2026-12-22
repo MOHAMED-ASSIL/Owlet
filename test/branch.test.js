@@ -89,18 +89,12 @@ test('the squirrel comes back in disguise', () => {
   assert.ok(blue(branch.LOOP + 22));
 });
 
-test('the branch and the panel tell the same story', () => {
-  const both = options => [draw(options), art.scene({ mood: 'focus', progress: 0.5, rounds: 0, f: 0, holding: 'book', ...options })].map(p => new Set(picture(p).values()));
-  const crown = '#e09a1b', cap = '#3d5196', cloth = '#ffd98a', fur = '#d9713f', butterfly = '#ff9e4f';
-  const same = (options, color, expected) => assert.deepEqual(both(options).map(colors => colors.has(color)), [expected, expected], JSON.stringify(options) + color);
-  for (const mood of ['cheer', 'break']) { // the hat stays on through the break
-    same({ mood, rounds: 3, f: 8 }, cap, true);
-    same({ mood, rounds: 4, f: 8 }, crown, true);
-    same({ mood, rounds: 4, f: 8 }, cap, false);
-  }
-  same({ mood: 'cheer', rounds: 1, f: 8 }, fur, true); // the squirrel cheers too
-  same({ mood: 'break', rounds: 1, f: 8 }, butterfly, true);
-  same({ mood: 'asleep', rounds: 1, f: 0 }, cloth, true);
-  for (let f = 0; f < branch.LOOP; f++) if (f < 5 || (f > 22 && f < 45) || f >= 60) same({ mood: 'asleep', rounds: 1, f }, fur, f > 22 && f < 45);
-  same({ mood: 'focus', rounds: 4, f: 8 }, crown, false);
+test('the branch and the panel each have their own story', () => {
+  const colors = pixels => new Set(picture(pixels).values());
+  const panel = options => colors(art.scene({ mood: 'focus', progress: 0.5, rounds: 1, f: 8, holding: 'book', ...options })), outside = options => colors(draw({ rounds: 1, f: 8, ...options }));
+  const fur = '#d9713f', cloth = '#ffd98a', cap = '#3d5196', dream = '#3a5a9c';
+  assert.ok(outside({ mood: 'asleep', f: 22 }).has(fur) && outside({ mood: 'asleep' }).has(cloth) && !outside({ mood: 'asleep' }).has(dream));
+  for (let f = 0; f < branch.LOOP; f++) assert.ok(!panel({ mood: 'asleep', f }).has(fur));
+  assert.ok(panel({ mood: 'asleep' }).has(dream) && !panel({ mood: 'asleep' }).has(cloth));
+  assert.ok(panel({ mood: 'cheer' }).has(cap) && !outside({ mood: 'cheer' }).has(cap));
 });

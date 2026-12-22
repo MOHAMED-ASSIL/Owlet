@@ -69,89 +69,49 @@
     return p;
   }
 
-  // --- The squirrel, 14x10, looking left ---
-  const SQUIRREL = ['........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..', '..coooootttt..', '..occooooott..', '..oocooooo....'];
-  const MASK = 'mkwmmm.m.ttlt.', STAND = '..oo..ooo.....', STEP = '...oo.oo......';
-  const FUR = { o: '#d9713f', t: '#a84e2c', l: '#f0a06a', c: '#fff1d6', k: '#17171c', w: '#ffffff', m: '#4aa8ff' };
-  function squirrel(x, y, { right, step, mask }) {
-    const rows = [...SQUIRREL, step ? STEP : STAND].map((row, i) => (mask && i === 3 ? MASK : row));
-    return stamp(right ? rows.map(row => [...row].reverse().join('')) : rows, x, y, FUR);
-  }
-
   const SPINES = ['#ff6b6b', '#ffc53d', '#22b8a6', '#4aa8ff', '#ff9e4f'];
 
-  // --- Shared by the panel and the branch, so both always tell the same story ---
-  const LOOP = 112; // frames from one visit of the squirrel to the next, about 40 seconds: a visit, then peace
-  const SWING = [0, 0, 1, 1, 0, 0, -1, -1];
-  const ownerWakes = (f, rounds) => rounds > 0 && f % LOOP >= 31 && f % LOOP < 50;
-  const disguised = (f, rounds) => rounds > 0 && Math.floor(f / LOOP) % 2 === 1; // after being caught, it comes back with a mask
-  const bubble = (says, x, y) => (says === '!' ? stamp(['r', 'r', 'r', '.', 'r'], x, y, { r: '#ff6b6b' })
-    : says === '?' ? stamp(['yyy', '..y', '.y.', '...', '.y.'], x - 1, y, { y: '#ffc53d' })
-      : says === 'love' ? stamp(['r.r', 'rrr', '.r.'], x - 1, y + 1, { r: '#ff6b6b' }) : []);
-
-  // The owl asleep in its hammock, 25 wide, as three layers: ropes, owl, cloth. It opens one eye, then both.
-  function hammock(x0, y, f, rounds) {
-    const swing = SWING[Math.floor(f / 2) % SWING.length], t = f % LOOP, cloth = [], x1 = x0 + 24;
-    for (let x = x0; x <= x1; x++) {
-      const sag = Math.sin((x - x0) / 24 * Math.PI), top = Math.round(y + 13 + sag * 2), end = Math.round(y + 14 + sag * 9);
-      for (let row = top; row <= end; row++) cloth.push([x + swing, row, row === top ? '#ffd98a' : (x - x0 + 3) % 6 < 2 ? '#ff6b6b' : '#22b8a6']);
-    }
-    const ropes = [x0, x1].flatMap(x => [...box(x, y + 3, 1, 5, '#d9b98a'), ...box(x + swing, y + 8, 1, 5, '#d9b98a')]);
-    const bird = owl('asleep', x0 + 2, y + 4, 0).filter(([x]) => x < x0 + 22).map(([x, row, color]) => [x + swing, row, color]);
-    if (ownerWakes(f, rounds)) for (const x of t < 34 ? [13] : [7, 13])
-      bird.push(...box(x0 + x + swing, y + 9, 4, 4, '#fff1d6'), ...box(x0 + x + swing + (t < 41 ? 1 : 0), y + 9, 2, 2, COLORS.k));
-    return [ropes, bird, cloth];
-  }
-
-  const butterfly = (x, y, f) => stamp(f % 2 ? ['.a.a.', '.akb.', '.bkb.'] : ['aa.aa', 'aakaa', '.bkb.'],
-    x + Math.round(Math.sin(f / 7) * 11), y + Math.round(Math.sin(f / 3) * 2), { a: '#ff9e4f', b: '#ffc53d', k: '#17171c' });
-
-  // --- The celebration of a finished round, 18 frames (6 seconds) ---
-  // The new book drops in, a hat lands on the owl, the squirrel comes to cheer, and the hat is thrown in the air.
+  // --- A finished round, 13 frames (4.5 seconds): the new book drops in and the owl jumps for joy ---
   const DROP = [14, 8, 3, 0, 2, 0]; // how high the new book is, frame by frame
   const dropHeight = (mood, f) => (mood === 'cheer' ? DROP[Math.floor(f)] || 0 : 0);
-  const special = rounds => rounds > 0 && rounds % 4 === 0; // every fourth round: a crown and fireworks
+  const confetti = (f, w, h) => Array.from({ length: 14 }, (_, i) =>
+    [(i * 17 + 5 + Math.round(Math.sin(f / 2 + i))) % w, Math.floor(f * (1.6 + i % 3 * 0.5)) - (i * 7) % 14, SPINES[i % 5]]).filter(([, y]) => y >= 0 && y < h);
+
+  // In the panel, a graduation cap lands on the owl and is thrown in the air at the end.
   const CAP = ['......kk......', '...kkkkkkkk...', 'kkkkkkkkkkkkkk', '...nnnnnnnn..y', '...nnnnnnnn..y'];
-  const CROWN = ['y...y...y', 'yy.yyy.yy', 'yyyyyyyyy', 'yryybyyry', 'ooooooooo'];
-  // The hat, for an owl standing at x, y. It is worn through the break as well.
-  function hat(mood, x, y, f, rounds) {
-    if (!rounds || (mood !== 'cheer' && mood !== 'break')) return [];
-    let up = 0;
-    if (mood === 'cheer') up = hop(f) + (f < 4 ? Math.round((4 - f) * 5) : f >= 11 && f < 16 ? Math.round(Math.sin((f - 11) / 5 * Math.PI) * 9) : 0);
-    return special(rounds) ? stamp(CROWN, x + 5, y - 3 - up, { y: '#ffc53d', o: '#e09a1b', r: '#ff6b6b', b: '#4aa8ff' })
-      : stamp(CAP, x + 3, y - 3 - up, { k: '#3d5196', n: '#2c3b73', y: '#ffc53d' });
+  function cap(x, y, f) {
+    const up = hop(f) + (f < 4 ? Math.round((4 - f) * 5) : f > 9 ? Math.round((f - 9) * 6) : 0);
+    return stamp(CAP, x + 3, y - 3 - up, { k: '#3d5196', n: '#2c3b73', y: '#ffc53d' });
   }
-  function confetti(f, w, h) {
-    return Array.from({ length: 30 }, (_, i) =>
-      [(i * 17 + 5 + Math.round(Math.sin(f / 2 + i))) % w, Math.floor(f * (1.6 + i % 3 * 0.5)) - (i * 7) % 24, SPINES[i % 5]]).filter(([, y]) => y >= 0 && y < h);
+
+  // --- Dreams: while the owl sleeps in the panel, a small cloud, 28x14, shows what it dreams of ---
+  const MINI = ['.#...#.', '#######', '#wk#wk#', '#ww#ww#', '###b###', '.#lll#.', '..b.b..'];
+  const DREAMS = [
+    t => [ // a superhero
+      ...[[3, 3, 3], [12, 11, 2], [22, 4, 4], [26, 9, 3]].flatMap(([x, y, v]) => box(((x - Math.floor(t * v)) % 28 + 28) % 28, y, 3, 1, '#7fa8e8')),
+      ...stamp(Math.floor(t) % 2 ? ['rrr.', 'rrrr', '.rrr', 'rr..'] : ['.rr.', 'rrrr', 'rrrr', '.rr.'], 6, 5 + Math.floor(t) % 2, { r: '#ff6b6b' }), ...stamp(MINI, 10, 3 + Math.floor(t) % 2)],
+    t => { // graduation day
+      const y = Math.floor(t) % 4 === 1 ? 1 : 0;
+      return [...Array.from({ length: 9 }, (_, i) => [1 + (i * 7) % 26, Math.floor(i * 5 + t) % 14, SPINES[i % 5]]),
+        ...stamp(MINI, 10, 6 - y), ...stamp(['...kkk...', 'kkkkkkkkk', '..kkkkk.y', '........y'], 9, 3 - y, { k: '#26304f', y: '#ffc53d' })];
+    },
+    t => [ // a trip to the moon
+      ...[[4, 3], [9, 11], [14, 2], [24, 11], [18, 8]].filter((_, i) => Math.floor(t + i) % 5).map(([x, y]) => [x, y, '#dfe7ff']), ...stamp(['.yyy.', 'yyyoy', 'yoyyy', '.yyy.'], 21, 2, { y: '#ffe9a8', o: '#eacb78' }),
+      ...stamp(['...r...', '..www..', '.wwwww.', '.wmmmw.', '.wmmmw.', '.wwwww.', 'rwwwwwr', 'r.....r', Math.floor(t) % 2 ? '..yyy..' : '...y...'], 1 + Math.floor(t * 0.7), 4 - Math.floor(t / 5), { r: '#ff6b6b', w: '#f1f3fa', m: '#a78bfa', y: '#ffc53d' })],
+  ];
+  function dream(f) {
+    const t = f % 24, which = Math.floor(f / 24) % DREAMS.length, small = [[28, 13, '#f1f3fa'], [30, 15, '#f1f3fa']];
+    if (t < 2) return small; // one dream ends, the next begins
+    const inside = (x, y) => y >= 0 && y < 14 && x >= 0 && x < 28 && !((x < 2 || x > 25) && (y < 2 || y > 11)) && !((x < 1 || x > 26) && (y < 4 || y > 9)) && !((x < 4 || x > 23) && (y < 1 || y > 12));
+    const deep = (x, y) => inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+    const cloud = Array.from({ length: 28 * 14 }, (_, i) => [i % 28, Math.floor(i / 28)]).filter(([x, y]) => inside(x, y)).map(([x, y]) => [x, y, deep(x, y) ? '#3a5a9c' : '#f1f3fa']);
+    return [...small, ...cloud, ...DREAMS[which](t).filter(([x, y]) => deep(x, y))];
   }
-  function fireworks(f, w, h) {
-    return [[0.2, 0.35, 1], [0.78, 0.3, 4], [0.42, 0.25, 7], [0.15, 0.3, 10], [0.7, 0.35, 13]].flatMap(([cx, cy, start], i) => {
-      const r = Math.floor((f - start) * 1.5);
-      if (r < 0 || r > 6) return [];
-      return [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].flatMap(([dx, dy]) => [r, r - 2].filter(d => d >= 0).map((d, tail) =>
-        [Math.round(cx * w + dx * d), Math.round(cy * h + dy * d), tail ? '#fff1d6' : SPINES[i]]));
-    });
-  }
-  const party = (f, w, h, rounds) => [...(special(rounds) ? fireworks(f, w, h) : []), ...confetti(f, w, h)];
-  // The squirrel cheers too: it is a friend, most of the time.
-  const fan = (x, y, f, right) => (f < 5 ? [] : [...squirrel(x, y - hop(f + 1), { right }), ...(f >= 7 ? bubble('love', x + (right ? 11 : 2), y - 7 - Math.floor(f) % 2) : [])]);
-  // During the break after a round, its new book twinkles.
-  const twinkle = (x, y, f) => (f % 8 < 2 ? stamp(['.w.', 'www', '.w.'], x - 1, y - 1, { w: '#ffffff' }) : f % 8 < 4 ? [[x, y, '#ffffff']] : []);
 
   // --- The panel's scene, 72x34: night while studying, sunrise during a break ---
   const W = 72, H = 34, GROUND = 28;
   const STARS = [[6, 4], [14, 9], [22, 3], [31, 7], [43, 2], [50, 7], [10, 15], [57, 14], [3, 11], [48, 13], [66, 12], [19, 16]];
   const NIGHT = ['#111a35', '#162447', '#1d315c', '#132346'], DAWN = ['#4a3f86', '#a35f92', '#ee9a78', '#54386f'];
-  // The squirrel's visit as seen from the panel. Same moments as on the branch, but it only gets as far as the post.
-  function peek(f, rounds) {
-    const t = f % LOOP, end = rounds ? 41 : 36;
-    if (t < 5 || t >= end + 10) return [];
-    const x = Math.round(t < 10 ? -8 : t < 20 ? -8 + (t - 10) : t < end ? 2 : 2 - (t - end) * 2), says = rounds ? (t >= 32 && t < 41 ? '!' : '') : (t >= 28 && t < 36 ? '?' : '');
-    const right = t < end, step = (t < 20 || !right) && Math.floor(f * 2) % 2;
-    return [...squirrel(x, GROUND - 10, { right, step, mask: disguised(f, rounds) }), ...bubble(says, x + 11, GROUND - 17)];
-  }
-
   // progress: 0..1 through the round, moves the moon. rounds: books in the pile. f: frame number, 0 when the mood began.
   function scene({ mood, progress, rounds, f, holding }) {
     const dawn = mood === 'break', sky = dawn ? DAWN : NIGHT;
@@ -172,21 +132,15 @@
     }
     p.push(...box(0, GROUND, W, 1, '#b07a4e'), ...box(0, GROUND + 1, W, 3, '#8a5a38'), ...box(0, GROUND + 4, W, 2, '#5f3c27'));
     [[4, 30, 9], [25, 31, 7], [41, 30, 12], [60, 31, 6]].forEach(([x, y, w]) => p.push(...box(x, y, w, 1, '#6f472d')));
-    if (mood === 'cheer') p.push(...party(f, W, GROUND, rounds));
-    if (mood === 'asleep') p.push(...peek(f, rounds));
-    if (mood === 'cheer' && rounds <= 8) p.push(...fan(3, GROUND - 10, f, true));
-    if (mood === 'asleep') for (const x of [21, 48]) p.push(...box(x, 5, 2, GROUND - 5, '#8a5a38'), ...box(x, 5, 1, GROUND - 5, '#b07a4e')); // posts for the hammock
+    if (mood === 'cheer') p.push(...confetti(f, W, GROUND));
     const count = Math.min(rounds, 16);
     for (let i = 0; i < count; i++) {
       const left = i >= 8, n = i % 8, x = (left ? 7 : 51) + [0, 1, 0, 2, 1][i % 5], y = GROUND - 2 - n * 2 - (i === rounds - 1 ? dropHeight(mood, f) : 0);
       p.push(...box(x, y, 12, 2, SPINES[i % 5]), ...box(x + 10, y, 2, 1, '#fff1d6'), ...box(x + 2, y, 1, 2, '#ffffff'));
-      if (dawn && i === rounds - 1) p.push(...twinkle(x + 9, y, f));
     }
-    if (mood === 'asleep') {
-      p.push(...hammock(23, GROUND - 24, f, rounds).flat());
-      if (!ownerWakes(f, rounds)) for (const [x, y] of [[16, 6], [11, 1]]) p.push(...stamp(Z, x, y - (f % 4 > 1 ? 1 : 0)));
-    } else p.push(...owl(mood, 26, GROUND - 17, f, holding), ...hat(mood, 26, GROUND - 17, f, rounds));
-    if (dawn) p.push(...butterfly(11, 7, f));
+    p.push(...owl(mood, 26, GROUND - 17, f, holding));
+    if (mood === 'cheer') p.push(...cap(26, GROUND - 17, f));
+    if (mood === 'asleep') p.push(...dream(f));
     return p.filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H);
   }
 
@@ -202,6 +156,6 @@
     return { pixels: p, w: x - 1, h: 5 };
   }
 
-  const api = { box, stamp, owl, squirrel, hammock, butterfly, bubble, party, hat, fan, twinkle, dropHeight, ownerWakes, disguised, LOOP, SWING, Z, SPINES, propFor, icon, scene, text, SCENE_W: W, SCENE_H: H };
+  const api = { box, stamp, owl, confetti, dropHeight, Z, SPINES, propFor, icon, scene, text, SCENE_W: W, SCENE_H: H };
   if (typeof module !== 'undefined') module.exports = api; else root.art = api;
 })(this);

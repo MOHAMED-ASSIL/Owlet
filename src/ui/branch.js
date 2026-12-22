@@ -5,7 +5,9 @@
   const TOP = 22; // the row where the wood starts: the owl and the books stand on it
   const OWL_X = 35;
   const LINE = '#17171c', WOOD = ['#b07a4e', '#8a5a38', '#5f3c27'], ROPE = '#d9b98a';
-  const { box, stamp, LOOP, SWING } = art;
+  const { box, stamp, Z } = art;
+  const LOOP = 112; // frames from one visit of the squirrel to the next, about 40 seconds: a visit, then peace
+  const SWING = [0, 0, 1, 1, 0, 0, -1, -1];
 
   // A dark edge around a shape, so it shows on any page.
   function outlined(pixels) {
@@ -48,6 +50,34 @@
   }
 
   // --- Paused: the owl sleeps in a hammock, and a squirrel comes looking for books. ---
+  // The squirrel, 14x10, looking left.
+  const SQUIRREL = ['........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..', '..coooootttt..', '..occooooott..', '..oocooooo....'];
+  const MASK = 'mkwmmm.m.ttlt.', STAND = '..oo..ooo.....', STEP = '...oo.oo......';
+  const FUR = { o: '#d9713f', t: '#a84e2c', l: '#f0a06a', c: '#fff1d6', k: '#17171c', w: '#ffffff', m: '#4aa8ff' };
+  function squirrel(x, y, { right, step, mask }) {
+    const rows = [...SQUIRREL, step ? STEP : STAND].map((row, i) => (mask && i === 3 ? MASK : row));
+    return stamp(right ? rows.map(row => [...row].reverse().join('')) : rows, x, y, FUR);
+  }
+
+  const ownerWakes = (f, rounds) => rounds > 0 && f % LOOP >= 31 && f % LOOP < 50;
+  const disguised = (f, rounds) => rounds > 0 && Math.floor(f / LOOP) % 2 === 1; // after being caught, it comes back with a mask
+  // The owl asleep in its hammock as three layers: ropes, owl, cloth. It opens one eye, then both.
+  function hammock(x0, y, f, rounds) {
+    const swing = SWING[Math.floor(f / 2) % SWING.length], t = f % LOOP, cloth = [], x1 = x0 + 24;
+    for (let x = x0; x <= x1; x++) {
+      const sag = Math.sin((x - x0) / 24 * Math.PI), top = Math.round(y + 13 + sag * 2), end = Math.round(y + 14 + sag * 9);
+      for (let row = top; row <= end; row++) cloth.push([x + swing, row, row === top ? '#ffd98a' : (x - x0 + 3) % 6 < 2 ? '#ff6b6b' : '#22b8a6']);
+    }
+    const ropes = [x0, x1].flatMap(x => [...box(x, y + 3, 1, 5, '#d9b98a'), ...box(x + swing, y + 8, 1, 5, '#d9b98a')]);
+    const bird = art.owl('asleep', x0 + 2, y + 4, 0).filter(([x]) => x < x0 + 22).map(([x, row, color]) => [x + swing, row, color]);
+    if (ownerWakes(f, rounds)) for (const x of t < 34 ? [13] : [7, 13])
+      bird.push(...box(x0 + x + swing, y + 9, 4, 4, '#fff1d6'), ...box(x0 + x + swing + (t < 41 ? 1 : 0), y + 9, 2, 2, LINE));
+    return [ropes, bird, cloth];
+  }
+
+  const butterfly = (x, y, f) => stamp(f % 2 ? ['.a.a.', '.akb.', '.bkb.'] : ['aa.aa', 'aakaa', '.bkb.'],
+    x + Math.round(Math.sin(f / 7) * 11), y + Math.round(Math.sin(f / 3) * 2), { a: '#ff9e4f', b: '#ffc53d', k: '#17171c' });
+
   const between = (t, t0, t1, a, b) => Math.round(a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
 
   // Both stories say where the squirrel is at moment t, or null when it is away.
@@ -81,18 +111,21 @@
   }
 
   function visitor({ x, right, walking, book, says }, count, f) {
-    const p = art.squirrel(x, TOP - 10, { right, step: walking && Math.floor(f * 2) % 2, mask: art.disguised(f, count) });
+    const p = squirrel(x, TOP - 10, { right, step: walking && Math.floor(f * 2) % 2, mask: disguised(f, count) });
     if (book) {
       const bx = right ? x + 12 : x - 6;
       p.push(...box(bx, TOP - 6, 8, 2, art.SPINES[(count - 1) % 5]), ...box(bx + 6, TOP - 6, 2, 1, '#fff1d6'), ...box(bx + 2, TOP - 6, 1, 2, '#ffffff'));
     }
-    return [...outlined(p), ...outlined(art.bubble(says, x + (right ? 11 : 2), TOP - 17))];
+    const head = x + (right ? 11 : 2);
+    if (says === '!') return [...outlined(p), ...outlined(stamp(['r', 'r', 'r', '.', 'r'], head, TOP - 17, { r: '#ff6b6b' }))];
+    if (says === '?') return [...outlined(p), ...outlined(stamp(['yyy', '..y', '.y.', '...', '.y.'], head - 1, TOP - 17, { y: '#ffc53d' }))];
+    return outlined(p);
   }
 
   function pause(f, rounds) {
     const t = f % LOOP, count = Math.min(rounds, 8), guest = count ? theft(t, count) : search(t);
-    const p = [...books(count - (guest && guest.book ? 1 : 0)), ...art.hammock(33, TOP, f, count).flatMap(outlined)];
-    if (!art.ownerWakes(f, count)) for (const [x, y] of [[60, TOP + 8], [63, TOP + 14]]) p.push(...outlined(stamp(art.Z, x, y - (f % 4 > 1 ? 1 : 0))));
+    const p = [...books(count - (guest && guest.book ? 1 : 0)), ...hammock(33, TOP, f, count).flatMap(outlined)];
+    if (!ownerWakes(f, count)) for (const [x, y] of [[60, TOP + 8], [63, TOP + 14]]) p.push(...outlined(stamp(Z, x, y - (f % 4 > 1 ? 1 : 0))));
     return guest ? [...p, ...visitor(guest, count, f)] : p;
   }
 
@@ -105,17 +138,15 @@
   // f: frame number, 0 when the mood began. Half frames are allowed: they make the squirrel move smoothly.
   function draw({ mood, time, rounds, f, holding }) {
     const asleep = mood === 'asleep', swing = asleep ? 0 : SWING[Math.floor(f / 2) % SWING.length];
-    const p = [...sign(time, swing, mood === 'cheer' && Math.floor(f) % 4 < 2), ...wood()];
+    const p = [...sign(time, swing, mood === 'cheer'), ...wood()];
     if (asleep) p.push(...pause(f, rounds));
     else {
-      if (mood === 'cheer') p.push(...art.party(f, W, TOP, rounds));
-      p.push(...books(rounds, art.dropHeight(mood, f)), ...outlined(art.owl(mood, OWL_X, TOP - 17, f, holding)), ...outlined(art.hat(mood, OWL_X, TOP - 17, f, rounds)));
+      if (mood === 'cheer') p.push(...art.confetti(f, W, TOP));
+      p.push(...books(rounds, art.dropHeight(mood, f)), ...outlined(art.owl(mood, OWL_X, TOP - 17, f, holding)));
       if (mood === 'focus') p.push(...fallingLeaf(f));
-      if (mood === 'break') p.push(...outlined(art.butterfly(16, 5, f)));
-      if (mood === 'break' && rounds >= 1 && rounds <= 8) p.push(...outlined(art.twinkle(rounds * 4 - 1, TOP - 6, f)));
+      if (mood === 'break') p.push(...outlined(butterfly(16, 5, f)));
     }
     p.push(...leaves(asleep)); // in front, so the squirrel peeks out from behind them
-    if (mood === 'cheer') p.push(...outlined(art.fan(56, TOP - 10, f, false))); // but it comes forward to cheer
     return p.filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H);
   }
 
