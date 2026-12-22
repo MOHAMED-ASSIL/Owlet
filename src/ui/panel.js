@@ -28,19 +28,10 @@ function letters(canvas, text, color, size) {
   paint(canvas, pixels);
 }
 
-// The main button does the one thing that makes sense now.
-function mainAction() {
-  if (state.phase === 'break') return ['skipBreak', 'skip break'];
-  if (state.phase !== 'focus') return ['start', 'start'];
-  return state.paused ? ['resume', 'resume'] : ['pause', 'pause'];
-}
-
 function drawScene() {
   if (!state) return;
-  const running = state.phase === 'break' || (state.phase === 'focus' && !state.paused);
-  const mood = cheer ? 'cheer' : !running ? 'asleep' : state.phase;
   paint($('scene'), art.scene({
-    mood,
+    mood: format.mood(state, cheer),
     progress: state.phase === 'break' ? 1 : state.progress,
     rounds: state.rounds,
     f: calm.matches ? 0 : frame,
@@ -76,8 +67,9 @@ function show(next) {
   $('bar').className = state.phase === 'break' ? 'break' : '';
   [...$('bar').children].forEach((block, i) => block.classList.toggle('on', i < Math.floor(state.progress * 25 + 1e-6)));
   if (document.activeElement !== $('subject')) $('subject').value = state.subject;
-  $('go').textContent = mainAction()[1];
+  $('go').textContent = format.mainAction(state)[1];
   $('stop').disabled = state.phase === 'idle';
+  $('shrink').hidden = state.phase === 'idle';
   for (const button of document.querySelectorAll('[data-mode]')) {
     button.setAttribute('aria-pressed', button.dataset.mode === state.mode);
     button.disabled = state.phase !== 'idle';
@@ -86,7 +78,9 @@ function show(next) {
   drawScene();
 }
 
-$('go').onclick = () => owlet.act(mainAction()[0]);
+$('go').onclick = () => owlet.act(format.mainAction(state)[0]);
+$('shrink').onclick = () => owlet.view('minimize');
+$('hide').onclick = () => owlet.view('hide');
 $('stop').onclick = () => owlet.act('stop');
 $('subject').oninput = () => owlet.act('setSubject', $('subject').value);
 $('subject').onkeydown = event => {

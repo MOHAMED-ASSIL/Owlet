@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { panelPosition, iconBitmap } = require('../src/platform');
+const { panelPosition, perchPosition, iconBitmap } = require('../src/platform');
 
 const size = { width: 290, height: 230 };
 const icon = (x, y) => ({ x, y, width: 24, height: 40 });
@@ -21,6 +21,15 @@ test('panel leaves room for a taskbar that hides itself', () => {
 test('panel stays on a second screen with negative coordinates', () => {
   const display = { bounds: { x: -1280, y: 0, width: 1280, height: 1024 }, workArea: { x: -1280, y: 0, width: 1280, height: 984 } };
   assert.deepEqual(panelPosition(display, icon(-100, 990), size), { x: -300, y: 744 });
+});
+
+test('the owl sits in the bottom right corner and cannot be dragged off the screen', () => {
+  const area = { x: 0, y: 0, width: 1920, height: 1032 };
+  const owl = { width: 234, height: 114 };
+  assert.deepEqual(perchPosition(area, owl, 0), { x: 1678, y: 918, offset: 0 });
+  assert.deepEqual(perchPosition(area, owl, -300), { x: 1378, y: 918, offset: -300 });
+  assert.equal(perchPosition(area, owl, -9999).x, 0);
+  assert.equal(perchPosition(area, owl, 9999).x, 1686);
 });
 
 test('icon bitmap is sharp at 16 px and doubled at 32 px', () => {

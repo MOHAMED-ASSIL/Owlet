@@ -48,7 +48,7 @@ Main process                              Renderers (one per window)
 | `preload.js` | Exposes a few safe functions to the two windows. |
 | `panel.html/.css/.js` | The panel (Owlet opened). |
 | `perch.html/.css/.js` | Owlet on the taskbar (Owlet minimized), with its hover buttons. |
-| `format.js` | Texts shared by the panel and the tray: times and state names. |
+| `format.js` | How a state is put into words and moods. Shared by the tray and both windows. |
 | `pixels.js` | All drawings: tray icon, owl, scene, props, sign and digits. Shared by both windows. |
 
 ## 4. Data model (in memory only)
@@ -90,8 +90,9 @@ Pause and Resume work during focus. A break can only be skipped.
 ## 6. Bridge between the windows and main
 
 - Window to main, timer: `act(name, value)` with `start`, `pause`, `resume`, `stop`, `skipBreak`, `setMode`, `setSubject`. Unknown names are ignored.
-- Window to main, view: `open()`, `minimize()`, `hide()`
-- Taskbar Owlet to main: `setClickable(yes)`, `moveBy(pixels)`
+- Window to main, view: `view(name)` with `open`, `minimize`, `hide`
+- Panel to main: `setHeight(pixels)`, because the session list makes the panel taller
+- Taskbar owl to main: `setClickable(yes)`, `grab()`, `drag(distance)`
 - Main to windows: `onState(state)`, on every change and once per second while visible
 
 ## 7. Look

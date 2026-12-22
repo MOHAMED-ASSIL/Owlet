@@ -1,4 +1,4 @@
-// Text shared by the tray and the panel.
+// How a state is put into words and moods, shared by the tray, the panel and the taskbar owl.
 (function (root) {
   const pad = n => String(n).padStart(2, '0');
 
@@ -19,6 +19,18 @@
     return { idle: 'ready', focus: 'studying', break: 'break time', waiting: 'next round?' }[phase];
   }
 
-  const api = { clock, duration, label };
+  // The one thing the main button should do now: [action, text].
+  function mainAction({ phase, paused }) {
+    if (phase === 'break') return ['skipBreak', 'skip break'];
+    if (phase !== 'focus') return ['start', 'start'];
+    return paused ? ['resume', 'resume'] : ['pause', 'pause'];
+  }
+
+  function mood({ phase, paused }, cheer) {
+    if (cheer) return 'cheer';
+    return phase === 'break' || (phase === 'focus' && !paused) ? phase : 'asleep';
+  }
+
+  const api = { mainAction, mood, clock, duration, label };
   if (typeof module !== 'undefined') module.exports = api; else root.format = api;
 })(this);

@@ -25,3 +25,10 @@ test('the subject decides what Owlet holds', () => {
   const cases = { Math: 'calculator', 'PYTHON basics': 'laptop', Biology: 'flask', History: 'book', '': 'book' };
   for (const [subject, prop] of Object.entries(cases)) assert.equal(art.propFor(subject), prop);
 });
+
+test('the taskbar owl uses whole screen pixels at every scaling', () => {
+  for (const scale of [1, 1.25, 1.5, 1.75, 2, 2.5, 3]) {
+    const onScreen = art.perchCell(scale) * scale;
+    assert.ok(Math.abs(onScreen - Math.round(onScreen)) < 1e-9);
+  }
+});

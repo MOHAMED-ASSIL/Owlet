@@ -38,10 +38,10 @@ Each milestone ends with something you can try, and one or more git commits. We 
 
 ## M4. Owlet on the taskbar
 
-- [ ] Add the transparent window on the taskbar edge, never taking focus
-- [ ] Three sizes: open, minimized, hidden in tray
-- [ ] Click to open, drag sideways, buttons on hover, tray tooltip; let other clicks pass through
-- [ ] Subject props
+- [x] Add the transparent window on the taskbar edge, never taking focus
+- [x] Three sizes: open, minimized, hidden in tray
+- [x] Click to open, drag sideways, buttons on hover, tray tooltip; let other clicks pass through
+- [x] Subject props
 - [ ] Test at 100%, 125% and 150% scaling, and with the taskbar set to hide itself
 - [ ] Test above a maximized and a full-screen PDF, a text editor and a video
 

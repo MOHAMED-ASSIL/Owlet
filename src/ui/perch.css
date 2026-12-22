@@ -1,0 +1,15 @@
+/* --cell is the size of one drawn pixel, set by perch.js to match the screen exactly. */
+* { box-sizing: border-box; }
+body { --cell: 3px; margin: 0; height: 100vh; overflow: hidden; background: transparent; pointer-events: none; user-select: none; }
+canvas { position: absolute; left: 0; bottom: 0; width: calc(78 * var(--cell)); height: calc(38 * var(--cell)); image-rendering: pixelated; }
+button { border: 0; background: none; color: #fff1d6; cursor: pointer; }
+
+#mini { position: absolute; left: calc(6 * var(--cell)); bottom: 0; width: calc(53 * var(--cell)); height: calc(20 * var(--cell)); pointer-events: auto; }
+#grab { position: absolute; inset: 0; width: 100%; }
+#grab:focus { outline: none; }
+.tools { position: absolute; right: 0; bottom: 100%; padding-bottom: 8px; opacity: 0; visibility: hidden; transition: opacity .12s .12s, visibility .12s .12s; }
+.over .tools { opacity: 1; visibility: visible; }
+.tools > div { display: flex; gap: 2px; padding: 4px; background: #12141f; border: 1px solid #3a3f5c; border-radius: 8px; }
+.tools button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 4px; }
+.tools button:hover { background: #ffffff24; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

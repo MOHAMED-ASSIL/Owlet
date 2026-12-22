@@ -15,6 +15,13 @@ function panelPosition({ bounds, workArea }, trayBounds, size) {
   };
 }
 
+// The owl sits on the bottom edge of the free screen area, right corner first. offset: how far it was dragged.
+function perchPosition(workArea, size, offset) {
+  const corner = workArea.x + workArea.width - size.width;
+  const x = Math.round(Math.min(corner, Math.max(workArea.x, corner - 8 + offset)));
+  return { x, y: Math.round(workArea.y + workArea.height - size.height), offset: x - corner + 8 };
+}
+
 // Turns [x, y, '#rrggbb'] pixels on a 16x16 grid into a size x size bitmap (BGRA, as Electron expects).
 // Each output pixel averages the grid cells it covers, so whole multiples of 16 stay perfectly sharp.
 function iconBitmap(pixels, size) {
@@ -45,4 +52,4 @@ function iconBitmap(pixels, size) {
   return out;
 }
 
-module.exports = { panelPosition, iconBitmap };
+module.exports = { panelPosition, perchPosition, iconBitmap };

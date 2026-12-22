@@ -1,17 +1,28 @@
 const path = require('node:path');
 const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require('electron');
-const { panelPosition, iconBitmap } = require('./platform');
+const { panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
 const format = require('./ui/format');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
+const SINK_MS = 600; // time for the owl to sink back before its window is hidden
 const session = createSession();
 let tray = null;
 let panel = null;
+let perch = null;
 let closedAt = 0;
 let sent = '';
 let look = '';
+
+// One owl in three sizes: the panel (open), on the taskbar (minimized) or only the tray icon (hidden).
+let closeTo = 'minimized'; // where the owl goes when the panel closes: 'minimized' | 'hidden'
+let perched = false;
+let hideTimer = null;
+let perchOffset = 0; // how far the owl was dragged from its corner
+let grabbedAt = 0;
+
+const state = () => session.state(performance.now());
 
 function trayIcon() {
   // Draw at the exact size Windows shows (16 px, times the display scaling), so it is never stretched.
@@ -19,24 +30,8 @@ function trayIcon() {
   return nativeImage.createFromBitmap(iconBitmap(art.icon(look), size), { width: size, height: size });
 }
 
-// Tells the panel and the tray icon about the current state, but only when something visible changed.
-function publish() {
-  const state = session.state(performance.now());
-  const text = JSON.stringify({ ...state, progress: Math.floor(state.progress * 1500), totalMs: Math.floor(state.totalMs / 1000) });
-  if (text === sent) return;
-  sent = text;
-  panel.webContents.send('state', state);
-  tray.setToolTip(state.phase === 'idle' ? 'Owlet' : `Owlet: ${format.label(state)}, ${format.clock(state.seconds)}`);
-  const nextLook = state.phase === 'break' ? 'break' : state.phase === 'focus' && !state.paused ? 'awake' : 'asleep';
-  if (nextLook !== look) {
-    look = nextLook;
-    tray.setImage(trayIcon());
-  }
-}
-
-function createPanel() {
-  panel = new BrowserWindow({
-    ...PANEL,
+function createWindow(page, options, webPreferences = {}) {
+  const window = new BrowserWindow({
     title: 'Owlet',
     show: false,
     frame: false,
@@ -46,11 +41,18 @@ function createPanel() {
     fullscreenable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
-    backgroundColor: '#12141f',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), partition: 'owlet', sandbox: true, contextIsolation: true, nodeIntegration: false },
+    ...options,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), partition: 'owlet', sandbox: true, contextIsolation: true, nodeIntegration: false, ...webPreferences },
   });
-  panel.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  panel.webContents.on('will-navigate', event => event.preventDefault());
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  window.webContents.on('will-navigate', event => event.preventDefault());
+  window.webContents.on('did-finish-load', () => { sent = ''; publish(); });
+  window.loadFile(path.join(__dirname, 'ui', page));
+  return window;
+}
+
+function createPanel() {
+  panel = createWindow('panel.html', { ...PANEL, backgroundColor: '#12141f' });
   panel.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && input.key === 'Escape') closePanel();
   });
@@ -60,9 +62,14 @@ function createPanel() {
   });
   // Windows often hides new tray icons, so show the panel at start to make clear that Owlet is running.
   // It opens without focus, so it stays until it has been clicked or closed.
-  panel.webContents.on('did-finish-load', () => { sent = ''; publish(); });
   panel.once('ready-to-show', () => { placePanel(); panel.showInactive(); });
-  panel.loadFile(path.join(__dirname, 'ui', 'panel.html'));
+}
+
+function createPerch() {
+  perch = createWindow('perch.html', { transparent: true, backgroundColor: '#00000000', hasShadow: false, focusable: false }, { backgroundThrottling: false });
+  perch.setAlwaysOnTop(true, 'screen-saver'); // the highest level, to stay above maximized windows
+  perch.setIgnoreMouseEvents(true, { forward: true });
+  placePerch();
 }
 
 function placePanel() {
@@ -74,22 +81,103 @@ function placePanel() {
   panel.setBounds({ ...panelPosition(screen.getDisplayMatching(trayBounds), trayBounds, PANEL), ...PANEL });
 }
 
+function placePerch() {
+  const { workArea, scaleFactor } = screen.getPrimaryDisplay();
+  const cell = art.perchCell(scaleFactor);
+  const size = { width: Math.ceil(art.PERCH_W * cell), height: Math.ceil(art.PERCH_H * cell) };
+  const { x, y, offset } = perchPosition(workArea, size, perchOffset);
+  perchOffset = offset;
+  perch.setBounds({ x, y, ...size });
+}
+
 function openPanel() {
   placePanel();
   panel.show();
   panel.focus();
+  updatePerch();
 }
 
 function closePanel() {
   if (!panel.isVisible()) return;
   panel.hide();
   closedAt = performance.now();
+  updatePerch();
 }
 
 function togglePanel() {
   // Clicking the icon first takes focus from the panel, which closes it. Do not reopen it with the same click.
   if (panel.isVisible()) closePanel();
   else if (performance.now() - closedAt > 250) openPanel();
+}
+
+// Shows the owl on the taskbar during a session, unless the panel is open or the owl was hidden.
+function updatePerch() {
+  const next = state().phase !== 'idle' && closeTo === 'minimized' && !panel.isVisible();
+  if (next !== perched) {
+    perched = next;
+    clearTimeout(hideTimer);
+    if (perched) {
+      placePerch();
+      perch.showInactive();
+    } else {
+      perch.setIgnoreMouseEvents(true, { forward: true });
+      hideTimer = setTimeout(() => perch.hide(), SINK_MS);
+    }
+  }
+  publish();
+}
+
+// Tells the windows and the tray icon about the current state, but only when something visible changed.
+function publish() {
+  if (!panel || !perch) return;
+  const now = { ...state(), perched };
+  const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
+  if (text === sent) return;
+  sent = text;
+  for (const window of [panel, perch]) window.webContents.send('state', now);
+  tray.setToolTip(now.phase === 'idle' ? 'Owlet' : `Owlet: ${format.label(now)}, ${format.clock(now.seconds)}`);
+  const nextLook = { focus: 'awake', break: 'break', asleep: 'asleep' }[format.mood(now)];
+  if (nextLook !== look) {
+    look = nextLook;
+    tray.setImage(trayIcon());
+  }
+}
+
+function listenToWindows() {
+  // Messages only count when they come from the window that may send them.
+  const on = (channel, windows, handler) => ipcMain.on(channel, (event, ...values) => {
+    if (windows.some(window => event.sender === window.webContents)) handler(event.sender === perch.webContents, ...values);
+  });
+  on('act', [panel, perch], (fromPerch, name, value) => {
+    const { phase } = state();
+    session.act(name, performance.now(), value);
+    if (name === 'start' && phase !== state().phase) {
+      if (phase === 'idle') closeTo = 'minimized';
+      closePanel(); // out of the way: time to study
+    }
+    if (name === 'stop' && fromPerch) openPanel(); // show the summary
+    updatePerch();
+  });
+  on('view', [panel, perch], (fromPerch, name) => {
+    if (name === 'open') return openPanel();
+    if (name === 'minimize') closeTo = 'minimized';
+    else if (name === 'hide') closeTo = 'hidden';
+    else return;
+    closePanel();
+    updatePerch();
+  });
+  on('height', [panel], (fromPerch, height) => {
+    if (!(height > 0)) return;
+    PANEL.height = Math.min(Math.ceil(height), 600);
+    placePanel();
+  });
+  on('clickable', [perch], (fromPerch, yes) => perch.setIgnoreMouseEvents(!(yes === true && perched), { forward: true }));
+  on('grab', [perch], () => { grabbedAt = perchOffset; });
+  on('drag', [perch], (fromPerch, distance) => {
+    if (!Number.isFinite(distance)) return;
+    perchOffset = grabbedAt + distance;
+    placePerch();
+  });
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -108,21 +196,13 @@ if (!app.requestSingleInstanceLock()) {
       { label: 'Quit', click: () => app.quit() },
     ]));
     tray.on('click', togglePanel);
+    createPanel();
+    createPerch();
+    listenToWindows();
     screen.on('display-metrics-changed', () => {
       tray.setImage(trayIcon());
+      placePerch();
       if (panel.isVisible()) placePanel();
-    });
-    createPanel();
-    const fromPanel = event => event.sender === panel.webContents;
-    ipcMain.on('act', (event, name, value) => {
-      if (!fromPanel(event)) return;
-      session.act(name, performance.now(), value);
-      publish();
-    });
-    ipcMain.on('height', (event, height) => {
-      if (!fromPanel(event) || !(height > 0)) return;
-      PANEL.height = Math.min(Math.ceil(height), 600);
-      placePanel();
     });
     setInterval(() => { session.tick(performance.now()); publish(); }, 250);
   });

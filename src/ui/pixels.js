@@ -123,6 +123,9 @@
     return [...edge, ...p].filter(([x, y]) => x >= 0 && y >= 0 && x < PERCH_W && y < PERCH_H);
   }
 
-  const api = { perch, propFor, PERCH_W, PERCH_H, icon, scene, text, SCENE_W: W, SCENE_H: H };
+  // Size of one drawn pixel for the taskbar owl: about 3, but always whole screen pixels, so it stays sharp.
+  const perchCell = scale => Math.round(3 * scale) / scale;
+
+  const api = { perch, perchCell, propFor, PERCH_W, PERCH_H, icon, scene, text, SCENE_W: W, SCENE_H: H };
   if (typeof module !== 'undefined') module.exports = api; else root.art = api;
 })(this);

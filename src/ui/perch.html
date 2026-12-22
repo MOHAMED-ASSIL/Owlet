@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Owlet</title>
+<link rel="stylesheet" href="perch.css">
+</head>
+<body>
+<canvas id="owl" width="78" height="38"></canvas>
+<div id="mini">
+  <div class="tools"><div role="toolbar" aria-label="Session">
+    <button id="go"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg></button>
+    <button id="stop" title="stop" aria-label="stop"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/></svg></button>
+    <button id="hide" title="hide in tray" aria-label="hide in tray"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div></div>
+  <button id="grab" aria-label="Open Owlet"></button>
+</div>
+<script src="pixels.js"></script>
+<script src="format.js"></script>
+<script src="perch.js"></script>
+</body>
+</html>
