@@ -4,7 +4,6 @@ const { panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
 const format = require('./ui/format');
-const perchArt = require('./ui/perch-art');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
 const FADE_MS = 260; // time for the owl to fade out before its window is hidden
@@ -76,10 +75,11 @@ function createPerch() {
 
 // Gives the window the outline of the owl, so clicks beside it reach the window behind.
 function shapePerch(rounds) {
-  const key = `${Math.min(rounds, 8)} ${tools}`;
+  const cell = art.perchCell(screen.getPrimaryDisplay().scaleFactor);
+  const key = `${Math.min(rounds, 8)} ${tools} ${cell}`;
   if (key === shaped) return;
   shaped = key;
-  perch.setShape(perchArt.shape(rounds, tools));
+  perch.setShape(art.perchShape(rounds, tools, cell));
 }
 
 function placePanel() {
@@ -93,7 +93,8 @@ function placePanel() {
 
 function placePerch() {
   const display = screen.getPrimaryDisplay();
-  const size = { width: perchArt.W, height: perchArt.H };
+  const cell = art.perchCell(display.scaleFactor);
+  const size = { width: Math.ceil(art.PERCH_W * cell), height: Math.ceil(art.PERCH_H * cell) };
   const { x, y, offset } = perchPosition(display, size, perchOffset);
   perchOffset = offset;
   perch.setBounds({ x, y, ...size });
@@ -213,6 +214,7 @@ if (!app.requestSingleInstanceLock()) {
     screen.on('display-metrics-changed', () => {
       tray.setImage(trayIcon());
       placePerch();
+      shapePerch(state().rounds);
       if (panel.isVisible()) placePanel();
     });
     setInterval(() => { session.tick(performance.now()); publish(); }, 250);

@@ -1,35 +1,21 @@
+/* --cell is the size of one drawn pixel, set by perch.js to match the screen exactly. */
 * { box-sizing: border-box; }
-body { margin: 0; width: 300px; height: 164px; overflow: hidden; background: transparent; user-select: none; }
+body { --cell: 3px; margin: 0; height: 100vh; overflow: hidden; background: transparent; user-select: none; }
 button { border: 0; padding: 0; background: none; cursor: pointer; }
-
-#stage { position: absolute; inset: 0; opacity: 0; transform: translateY(14px); transition: opacity .2s, transform .25s ease-out; }
-.out #stage { opacity: 1; transform: none; }
-#stage > svg { position: absolute; inset: 0; width: 300px; height: 164px; }
-#time { position: absolute; z-index: 1; left: 18px; top: 66px; width: 100px; text-align: center; font: 700 24px/32px Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
-  color: #4b2814; }
-
-/* What the owl holds and how it looks, switched by the classes perch.js puts on the body. */
-.prop, .shut, .glad { display: none; }
-.focus.book .book, .focus.calculator .calculator, .focus.laptop .laptop, .focus.flask .flask, .break .cup { display: block; }
-.asleep .open, .break .open, .cheer .open, .blink .open { display: none; }
-.asleep .shut, .blink .shut { display: block; }
-.break .glad, .cheer .glad { display: block; }
-.focus .pupil { transform: translateY(2px); }
-
-#owl { transform-origin: 173px 144px; will-change: transform; }
-.focus #owl, .break #owl { animation: breathe 5s ease-in-out infinite; }
-.asleep #owl { animation: breathe 7s ease-in-out infinite; }
-.cheer #owl { animation: jump .55s ease-out 4; }
-@keyframes breathe { 50% { transform: scale(1.006, 1.016); } }
-@keyframes jump { 40% { transform: translateY(-9px) scale(.99, 1.03); } 85% { transform: scale(1.02, .97); } }
+canvas { position: absolute; left: 0; top: 0; width: calc(78 * var(--cell)); height: calc(44 * var(--cell)); image-rendering: pixelated;
+  opacity: 0; transform: translateY(12px); transition: opacity .2s, transform .25s ease-out; }
+.out canvas { opacity: 1; transform: none; }
 
 #grab { position: absolute; inset: 0; width: 100%; }
 #grab:focus { outline: none; }
-#tools { position: absolute; left: 119px; top: 0; display: flex; gap: 2px; padding: 3px; border: 2px solid #2a1a4a; border-radius: 11px; background: #9575f5; opacity: 0; visibility: hidden; }
-.over #tools { opacity: 1; visibility: visible; }
-#tools button { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 5px; color: #fff; }
-#tools button:hover { background: #ffffff2e; }
-#tools button:active { background: #ffffff4a; }
-#tools svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (prefers-reduced-motion: reduce) { #owl { animation: none !important; } #stage { transition: none; } }
+/* The buttons float right above the owl. */
+#tools { position: absolute; left: calc(46 * var(--cell) - 55px); top: calc(20 * var(--cell) - 42px); width: 110px; height: 40px; padding: 4px; display: flex; gap: 3px; background: #1f1430; opacity: 0; visibility: hidden;
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px); }
+.over #tools { opacity: 1; visibility: visible; }
+#tools button { flex: 1; display: grid; place-items: center; background: #3a2b57; color: #fff1d6; }
+#tools button:hover { background: #8465e0; }
+#tools button:active { background: #a78bfa; }
+#tools svg { width: 16px; height: 16px; fill: currentColor; shape-rendering: crispEdges; }
+
+@media (prefers-reduced-motion: reduce) { canvas { transition: none; } }

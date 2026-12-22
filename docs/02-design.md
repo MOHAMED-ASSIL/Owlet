@@ -49,8 +49,7 @@ Main process                              Renderers (one per window)
 | `panel.html/.css/.js` | The panel (Owlet opened). |
 | `perch.html/.css/.js` | Owlet on the taskbar (Owlet minimized), with its hover buttons. |
 | `format.js` | How a state is put into words and moods. Shared by the tray and both windows. |
-| `perch-art.js` | The cartoon owl, sign, shelf and books, and the outline of their window. |
-| `pixels.js` | The pixel drawings: tray icon, panel scene and digits. |
+| `pixels.js` | All drawings: tray icon, owl, scene, props, sign, books and digits, and the outline of the taskbar window. Shared by both windows. |
 
 ## 4. Data model (in memory only)
 
@@ -98,14 +97,16 @@ Pause and Resume work during focus. A break can only be skipped.
 
 ## 7. Look
 
-Open `design/mockup.html` in a browser and click the owl next to the clock.
+The first mockup (in the Git history) has been replaced by the app itself.
 
 - **Owlet:** a purple pixel-art owl with coral headphones. The tray version is 16x16; the panel version is 20x17 and has more detail.
 - **Tray icons:** three looks, drawn by the app at the exact size the screen needs, so there are no image files to maintain. Grey and asleep when idle or paused, purple and awake when focusing, purple and asleep on a break.
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
 - **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Owlet on the taskbar:** a polished cartoon owl with bold outlines and two-tone shading, on a wooden shelf with a wooden time sign and up to 8 books. Drawn as SVG in `perch-art.js`. There is one Owlet in three sizes:
+- **Owlet on the taskbar:** the same pixel owl on a wooden shelf, with a framed wooden time sign and up to 8 books, on a transparent background with a dark outline.
+- **Pixel style:** light comes from the top left, so every color has a lighter and a darker tone. Wood has a bright edge, grain and knots. Realistic and smooth cartoon versions were tried and rejected.
+- There is one Owlet in three sizes:
 
   | Size | What you see | How to get there |
   |---|---|---|
@@ -123,9 +124,8 @@ Open `design/mockup.html` in a browser and click the owl next to the clock.
 owlet/
   package.json  README.md  .gitignore
   docs/         requirements, design, plan
-  design/       mockup (uses the drawings in src/ui)
   src/          main.js  preload.js  session.js  platform.js
-  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  perch-art.js  pixels.js  format.js
+  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  pixels.js  format.js
   assets/       app icon for the installer
   test/         session.test.js  pixels.test.js  platform.test.js
   LICENSE       .github/workflows/  (tests and release builds)
