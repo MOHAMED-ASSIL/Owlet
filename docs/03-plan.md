@@ -19,20 +19,20 @@ Each milestone ends with something you can try, and one or more git commits. We 
 
 ## M2. Timer rules
 
-- [ ] Write `session.js`: start, pause, resume, stop, subject, total and session list
-- [ ] Add Pomodoro: focus, automatic break, skip break, wait for Start
-- [ ] Add rounds per session and the sleep rules
-- [ ] Use a steady clock that ignores changes to the computer's time
-- [ ] Test every rule with a simulated clock
+- [x] Write `session.js`: start, pause, resume, stop, subject, total and session list
+- [x] Add Pomodoro: focus, automatic break, skip break, wait for Start
+- [x] Add rounds per session and the sleep rules
+- [x] Use a steady clock that ignores changes to the computer's time
+- [x] Test every rule with a simulated clock
 
 **Check:** all tests pass. Nothing new is visible yet. (F1 to F5)
 
 ## M3. The working panel
 
-- [ ] Build the panel from the mockup
-- [ ] Connect it to the timer through `preload.js`
-- [ ] Change the owl, tray icon and tray tooltip with the state
-- [ ] Show the break, total focus and session list
+- [x] Build the panel from the mockup
+- [x] Connect it to the timer through `preload.js`
+- [x] Change the owl, tray icon and tray tooltip with the state
+- [x] Show the break, total focus and session list
 
 **Check:** you can do a real study session. (F8 to F10)
 

@@ -7,12 +7,23 @@
 <link rel="stylesheet" href="panel.css">
 </head>
 <body>
-<canvas id="scene" width="72" height="34" role="img" aria-label="Pip the owl, asleep"></canvas>
+<canvas id="scene" width="72" height="34" role="img" aria-label="Pip the owl"></canvas>
 <main>
-  <p class="state">ready</p>
-  <p>My icon is by the clock, maybe behind the ^ arrow.</p>
+  <div class="row">
+    <canvas id="time" role="timer"></canvas>
+    <div class="state"><span id="state"></span><small id="rounds"></small></div>
+  </div>
+  <div id="bar" aria-hidden="true"></div>
+  <label class="subject">&gt;<input id="subject" aria-label="Subject" placeholder="what are you studying?" maxlength="40" spellcheck="false"></label>
+  <div class="keys"><button id="go"></button><button id="stop">stop</button></div>
+  <div class="row">
+    <canvas id="logo" role="img" aria-label="Pip"></canvas>
+    <div class="modes"><button data-mode="stopwatch">stopwatch</button><button data-mode="pomodoro">pomodoro</button></div>
+  </div>
+  <ul id="log" hidden></ul>
 </main>
 <script src="pixels.js"></script>
+<script src="format.js"></script>
 <script src="panel.js"></script>
 </body>
 </html>

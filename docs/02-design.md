@@ -48,6 +48,7 @@ Main process                              Renderers (one per window)
 | `preload.js` | Exposes a few safe functions to the two windows. |
 | `panel.html/.css/.js` | The panel (Pip opened). |
 | `perch.html/.css/.js` | Pip on the taskbar (Pip minimized), with its hover buttons. |
+| `format.js` | Texts shared by the panel and the tray: times and state names. |
 | `pixels.js` | All drawings: tray icon, owl, scene, props, sign and digits. Shared by both windows. |
 
 ## 4. Data model (in memory only)
@@ -78,6 +79,7 @@ Pause and Resume work during focus. A break can only be skipped.
 ```
 
 - **Time is measured, not counted.** We compare readings of a steady internal clock that ignores changes to the computer's time, instead of adding one every second, because one-second timers drift.
+- **Noticing sleep:** Windows announces it, and as a safety net, a gap of more than 30 seconds between two updates also counts as sleep.
 - **Sleep:** when the computer sleeps during focus, the timer pauses and stays paused until you press Resume. If it sleeps during a break, the break is over when it wakes.
 - **Pomodoro sessions:** several focus periods belong to one session until you press Stop. Stop also works while waiting for the next period.
 - **Mode** can only be changed when no session is active.
@@ -87,7 +89,7 @@ Pause and Resume work during focus. A break can only be skipped.
 
 ## 6. Bridge between the windows and main
 
-- Window to main, timer: `start(mode)`, `pause()`, `resume()`, `stop()`, `skipBreak()`, `setSubject(text)`
+- Window to main, timer: `act(name, value)` with `start`, `pause`, `resume`, `stop`, `skipBreak`, `setMode`, `setSubject`. Unknown names are ignored.
 - Window to main, view: `open()`, `minimize()`, `hide()`
 - Taskbar Pip to main: `setClickable(yes)`, `moveBy(pixels)`
 - Main to windows: `onState(state)`, on every change and once per second while visible
@@ -121,7 +123,7 @@ pip/
   docs/         requirements, design, plan
   design/       mockup (uses the drawings in src/ui)
   src/          main.js  preload.js  session.js  platform.js
-  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  pixels.js
+  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  pixels.js  format.js
   assets/       app icon for the installer
   test/         session.test.js  pixels.test.js  platform.test.js
   LICENSE       .github/workflows/  (tests and release builds)
