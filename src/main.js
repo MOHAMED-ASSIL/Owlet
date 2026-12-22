@@ -8,6 +8,7 @@ const format = require('./ui/format');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
 const NEAR = 24; // how close the mouse comes before the branch fades
+const CHEER_MS = 6300;
 const FADE_MS = 260; // time for the owl to fade out before its window is hidden
 const session = createSession();
 let tray = null;
@@ -21,6 +22,8 @@ let look = '';
 let closeTo = 'minimized'; // where the owl goes when the panel closes: 'minimized' | 'hidden'
 let perched = false;
 let hideTimer = null;
+let rounds = 0;
+let cheerUntil = 0; // a finished round is celebrated until then, in both windows at once
 let near = false; // the mouse is close to the branch, so it fades
 
 // For trying things out from source: with --fast, a 25 minute round takes one minute.
@@ -142,12 +145,15 @@ function updatePerch() {
 function publish() {
   if (!panel || !perch) return;
   const now = { ...state(), perched, near };
+  if (now.rounds > rounds) cheerUntil = performance.now() + CHEER_MS;
+  rounds = now.rounds;
+  now.cheering = performance.now() < cheerUntil && now.phase !== 'idle' && !now.paused;
   const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
   if (text === sent) return;
   sent = text;
   for (const window of [panel, perch]) window.webContents.send('state', now);
   tray.setToolTip(now.phase === 'idle' ? 'Owlet' : `Owlet: ${format.label(now)}, ${format.clock(now.seconds)}`);
-  const nextLook = { focus: 'awake', break: 'break', asleep: 'asleep' }[format.mood(now)];
+  const nextLook = { focus: 'awake', cheer: 'awake', break: 'break', asleep: 'asleep' }[format.mood(now)];
   if (nextLook !== look) {
     look = nextLook;
     tray.setImage(trayIcon());
@@ -162,6 +168,7 @@ function listenToWindows() {
   on('act', (name, value) => {
     const { phase } = state();
     session.act(name, clock(), value);
+    if (name !== 'setSubject') cheerUntil = 0; // you are already moving on: end the celebration
     if (name === 'start' && phase !== state().phase) {
       if (phase === 'idle') closeTo = 'minimized';
       closePanel(); // out of the way: time to study

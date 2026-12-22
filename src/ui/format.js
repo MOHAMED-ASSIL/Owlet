@@ -14,7 +14,8 @@
     return (hours ? hours + ' h ' : '') + (Math.floor(seconds / 60) % 60) + ' min';
   }
 
-  function label({ phase, paused }) {
+  function label({ phase, paused, cheering }) {
+    if (cheering) return 'well done!';
     if (paused) return 'paused';
     return { idle: 'ready', focus: 'studying', break: 'break time', waiting: 'next round?' }[phase];
   }
@@ -26,13 +27,14 @@
     return paused ? ['resume', 'resume'] : ['pause', 'pause'];
   }
 
-  function mood({ phase, paused }, cheer) {
-    if (cheer) return 'cheer';
+  function mood({ phase, paused, cheering }) {
+    if (cheering) return 'cheer';
     return phase === 'break' || (phase === 'focus' && !paused) ? phase : 'asleep';
   }
 
   // A short friendly line under the bar.
-  function hint({ phase, paused, progress, rounds, sessions }) {
+  function hint({ phase, paused, progress, rounds, sessions, cheering }) {
+    if (cheering) return rounds % 4 ? 'round ' + rounds + ' done, a new book!' : rounds + ' rounds! you earned a crown';
     if (phase === 'break') return 'stretch, drink, look far away';
     if (phase === 'waiting') return 'press start when you are ready';
     if (phase === 'idle') return sessions.length ? 'well done! ready for another?' : '25 minutes earn a book';
@@ -41,6 +43,11 @@
     return (minutes <= 3 ? 'almost there: ' + minutes + ' min' : minutes + ' min') + ' to the next book';
   }
 
-  const api = { hint, mainAction, mood, clock, duration, label };
+  // Frame number of the animation, from the time since the mood began. Lively moods get half frames, to move smoothly.
+  function frame(mood, ms) {
+    return mood === 'asleep' || mood === 'cheer' ? Math.floor(ms / 175) / 2 : Math.floor(ms / 350);
+  }
+
+  const api = { frame, hint, mainAction, mood, clock, duration, label };
   if (typeof module !== 'undefined') module.exports = api; else root.format = api;
 })(this);

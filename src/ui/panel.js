@@ -1,11 +1,10 @@
 // Shows the state it receives and reports clicks. All timer rules live in session.js.
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const CHEER_FRAMES = 12;
 let state = null;
-let frame = 0;
-let cheer = 0;
 let mood = '';
+let since = 0; // when the mood began
+let drawn = '';
 let shownTime = '';
 let shownLog = '';
 
@@ -31,14 +30,11 @@ function letters(canvas, text, color, size) {
 
 function drawScene() {
   if (!state) return;
-  const now = format.mood(state, cheer);
-  if (now !== mood) frame = 0;
-  mood = now;
   paint($('scene'), art.scene({
     mood,
     progress: state.phase === 'break' ? 1 : state.progress,
     rounds: state.rounds,
-    f: calm.matches ? 0 : frame,
+    f: calm.matches ? 0 : format.frame(mood, performance.now() - since),
     holding: art.propFor(state.subject),
   }));
 }
@@ -58,8 +54,10 @@ function drawLog() {
 }
 
 function show(next) {
-  if (state && next.rounds > state.rounds) cheer = CHEER_FRAMES;
   state = next;
+  const now = format.mood(state);
+  if (now !== mood) since = performance.now();
+  mood = now;
   const time = format.clock(state.seconds);
   if (time !== shownTime) {
     shownTime = time;
@@ -69,7 +67,7 @@ function show(next) {
   $('state').textContent = format.label(state);
   $('rounds').textContent = state.rounds + (state.rounds === 1 ? ' round' : ' rounds');
   $('hint').textContent = format.hint(state);
-  $('bar').className = state.phase === 'break' ? 'break' : '';
+  $('bar').className = state.cheering ? 'party' : state.phase === 'break' ? 'break' : '';
   const full = Math.floor(state.progress * 25 + 1e-6), moving = state.phase === 'break' || (state.phase === 'focus' && !state.paused);
   [...$('bar').children].forEach((block, i) => {
     block.classList.toggle('on', i < full);
@@ -103,8 +101,9 @@ letters($('logo'), 'OWLET', '#a78bfa', 3);
 new ResizeObserver(() => owlet.setHeight(document.body.offsetHeight)).observe(document.body);
 setInterval(() => {
   if (document.hidden) return;
-  frame++;
-  if (cheer) cheer--;
+  const next = mood + format.frame(mood, performance.now() - since);
+  if (next === drawn) return;
+  drawn = next;
   drawScene();
-}, 350);
+}, 175);
 owlet.onState(show);

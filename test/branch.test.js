@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const branch = require('../src/ui/branch');
+const art = require('../src/ui/pixels');
 
 const MOODS = ['asleep', 'focus', 'break', 'cheer'];
 const draw = options => branch.draw({ mood: 'focus', time: '24:31', rounds: 0, f: 0, holding: 'book', ...options });
@@ -79,11 +80,27 @@ test('without books the squirrel leaves disappointed and the owl sleeps on', () 
 test('a new book drops in and lands with the others', () => {
   const top = f => Math.min(...draw({ mood: 'cheer', rounds: 1, f }).filter(([x, , color]) => x >= 2 && x <= 4 && color === '#ffffff').map(([, y]) => y));
   assert.ok(top(1) < top(3));
-  assert.equal(top(11), top(5));
+  assert.equal(top(9), top(5));
 });
 
 test('the squirrel comes back in disguise', () => {
   const blue = f => draw({ mood: 'asleep', rounds: 1, f }).some(([, , color]) => color === '#4aa8ff');
   assert.ok(!blue(22));
   assert.ok(blue(branch.LOOP + 22));
+});
+
+test('the branch and the panel tell the same story', () => {
+  const both = options => [draw(options), art.scene({ mood: 'focus', progress: 0.5, rounds: 0, f: 0, holding: 'book', ...options })].map(p => new Set(picture(p).values()));
+  const crown = '#e09a1b', cap = '#3d5196', cloth = '#ffd98a', fur = '#d9713f', butterfly = '#ff9e4f';
+  const same = (options, color, expected) => assert.deepEqual(both(options).map(colors => colors.has(color)), [expected, expected], JSON.stringify(options) + color);
+  for (const mood of ['cheer', 'break']) { // the hat stays on through the break
+    same({ mood, rounds: 3, f: 8 }, cap, true);
+    same({ mood, rounds: 4, f: 8 }, crown, true);
+    same({ mood, rounds: 4, f: 8 }, cap, false);
+  }
+  same({ mood: 'cheer', rounds: 1, f: 8 }, fur, true); // the squirrel cheers too
+  same({ mood: 'break', rounds: 1, f: 8 }, butterfly, true);
+  same({ mood: 'asleep', rounds: 1, f: 0 }, cloth, true);
+  for (let f = 0; f < branch.LOOP; f++) if (f < 5 || (f > 22 && f < 45) || f >= 60) same({ mood: 'asleep', rounds: 1, f }, fur, f > 22 && f < 45);
+  same({ mood: 'focus', rounds: 4, f: 8 }, crown, false);
 });

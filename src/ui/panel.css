@@ -18,9 +18,11 @@ main { padding: 12px 14px 14px; }
 #bar i.on { background: #a78bfa; }
 #bar.break i.on { background: #4aa8ff; }
 #bar i.now { background: #6a57a8; animation: beat 2s steps(2, jump-none) infinite; } /* the minute you are in */
+#bar.party i { background: #ffc53d; animation: beat .7s steps(2, jump-none) infinite; } /* gold, like the sign on the branch */
+#bar.party i:nth-child(even) { animation-delay: -.35s; }
 #bar.break i.now { background: #2f6aa6; }
 @keyframes beat { to { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { #bar i.now { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #bar i { animation: none !important; } }
 
 .subject { display: flex; gap: 8px; color: #a78bfa; }
 .subject input { flex: 1; min-width: 0; border: 0; background: none; padding: 2px 0; color: #fff1d6; }

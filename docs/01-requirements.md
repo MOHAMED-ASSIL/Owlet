@@ -73,7 +73,7 @@ The motivation is a companion that wakes up when you work, a row of books that s
 
 **S2. See my effort.** As a student, I want Owlet to react while I study so that I feel like continuing.
 - Starting a session wakes Owlet up, in the tray and on the branch.
-- After 25 minutes of focus in a session, the round count goes up by one, Owlet jumps and a book is added.
+- After 25 minutes of focus in a session, the round count goes up by one, Owlet celebrates and a book is added. Every fourth round earns a crown.
 - While paused, Owlet sleeps. While paused or on break, the bar does not move.
 
 **S3. Study in Pomodoros.** As a student, I want timed focus and breaks so that I rest regularly.

@@ -24,7 +24,7 @@ test('the main button and the mood follow the state', () => {
     assert.equal(mainAction(state)[0], action);
     assert.equal(mood(state), expected);
   }
-  assert.equal(mood({ phase: 'focus' }, 3), 'cheer');
+  assert.equal(mood({ phase: 'focus', cheering: true }), 'cheer');
 });
 
 test('the hint fits the moment and the panel', () => {
