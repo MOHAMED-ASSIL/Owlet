@@ -23,6 +23,11 @@ test('panel stays on a second screen with negative coordinates', () => {
   assert.deepEqual(panelPosition(display, icon(-100, 990), size), { x: -300, y: 744 });
 });
 
+test('panel never starts above a very small screen', () => {
+  const display = { bounds: { x: 0, y: 0, width: 853, height: 480 }, workArea: { x: 0, y: 0, width: 853, height: 432 } };
+  assert.equal(panelPosition(display, icon(800, 440), { width: 288, height: 460 }).y, 0);
+});
+
 test('the branch touches the right edge, below the window buttons, for every taskbar position', () => {
   const at = workArea => perchPosition({ workArea }, { width: 204, height: 144 });
   assert.deepEqual(at({ x: 0, y: 0, width: 1920, height: 1032 }), { x: 1716, y: 88 }); // bottom

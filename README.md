@@ -1,10 +1,12 @@
 # Owlet
 
-A tiny pixel owl that sits on a branch at the edge of your screen and studies with you. **Work in progress.**
+A tiny pixel owl that sits on a branch at the edge of your screen and studies with you.
+
+![The panel, and the owl on its branch](docs/owlet.png)
 
 ## Install
 
-Open `Owlet-Setup-1.0.0.exe`. It needs no administrator rights, and Owlet opens when it finishes. After that, open it from the Start menu.
+Open the `Owlet-Setup` file. It needs no administrator rights, and Owlet opens when it finishes. After that, open it from the Start menu.
 
 Windows may show a blue "Windows protected your PC" message, because the installer is not signed (that costs money). Choose **More info**, then **Run anyway**, only if you got the file from this project.
 
@@ -41,3 +43,7 @@ npm run dist
 `npm run dist` makes the installer in the `dist` folder.
 
 The documents in `docs/` describe what Owlet does, how it is built and what comes next.
+
+## License
+
+[MIT](LICENSE)

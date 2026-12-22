@@ -109,7 +109,7 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
 - **Scene:** at night, Owlet studies and the moon crosses the sky once per round, with a shooting star now and then. A break brings a sunrise. Finished rounds are a pile of books (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute (the current one pulses), a short hint such as "12 min to the next book", subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Owlet on the branch:** the same pixel owl on a branch from the right edge, 204x144 px, on a transparent background with a dark outline. A wooden sign with the time hangs on two ropes, and up to 8 books stand on the branch.
+- **Owlet on the branch:** the same pixel owl on a branch from the right edge, 204x144 px (a little larger at some scalings, so the pixels stay sharp), on a transparent background with a dark outline. A wooden sign with the time hangs on two ropes, and up to 8 books stand on the branch.
 - **While paused:** a visit of about 20 seconds, then 20 quiet seconds. The squirrel looks around the trunk, tiptoes to the books and walks off with one. Owlet opens one eye, then both, and the squirrel freezes, brings it back and runs away. Every second visit it wears a blue mask. With no books yet, it looks left and right, shows a question mark and walks away, while Owlet sleeps on. It is only a drawing: the round count is not touched.
 - **Two places, two roles:** the branch is a small companion at the edge of the screen; the panel is Owlet's own place under the sky. They share the owl, the books and the colors, but not their scenes. Pause: hammock and squirrel on the branch, just a sleeping owl in the panel (a cloud with dreams was tried and was too much). Break: a butterfly on the branch, a sunrise in the panel.
 - **Round finished:** a simple celebration of 5.6 seconds. In both places Owlet jumps, a little confetti falls and the new book drops in and bounces, and the sign or the bar turns gold. On the branch the squirrel runs in as a friend: they high five, dance to the music in Owlet's headphones, and it runs home. In the panel, Owlet gets a graduation cap and throws it away at the end. A crown and fireworks were tried and were too much.
@@ -132,7 +132,7 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 
 ```
 owlet/
-  package.json  package-lock.json  README.md  .gitignore  .gitattributes
+  package.json  package-lock.json  README.md  LICENSE  .gitignore  .gitattributes
   docs/         requirements, design, plan
   design/       branch-mockup.html
   src/          main.js  preload.js  session.js  platform.js
@@ -141,7 +141,7 @@ owlet/
   test/         session, format, platform, pixels and branch tests
   dist/         the finished installer, made by `npm run dist` (not in git)
 
-Added when publishing: LICENSE and .github/workflows/ (tests and release builds)
+Added when publishing: .github/workflows/ (tests and release builds)
 ```
 
 There is no `.env` file because the app has no secrets or machine-specific values.

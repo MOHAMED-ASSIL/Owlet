@@ -26,6 +26,7 @@ let rounds = 0;
 let cheerUntil = 0; // a finished round is celebrated until then, in both windows at once
 let notice = null; // the last notification, kept so that clicking it still works
 let asking = false; // the question before quitting is open
+let quitting = false; // from here on the windows are closing, so nothing may use them any more
 let near = false; // the mouse is close to the branch, so it fades
 
 // For trying things out from source: with --fast, a 25 minute round takes one minute.
@@ -67,7 +68,7 @@ function createPanel() {
   });
   panel.on('blur', closePanel);
   panel.on('close', event => {
-    if (!app.isQuitting) { event.preventDefault(); closePanel(); } // Alt+F4 hides, only Quit quits
+    if (!quitting) { event.preventDefault(); closePanel(); } // Alt+F4 hides, only Quit quits
   });
   // Windows often hides new tray icons, so show the panel at start to make clear that Owlet is running.
   // It opens without focus, so it stays until it has been clicked or closed.
@@ -108,6 +109,7 @@ function placePerch() {
 }
 
 function openPanel() {
+  if (quitting) return;
   placePanel();
   panel.show();
   panel.focus();
@@ -115,7 +117,7 @@ function openPanel() {
 }
 
 function closePanel() {
-  if (!panel.isVisible()) return;
+  if (quitting || !panel.isVisible()) return;
   panel.hide();
   closedAt = performance.now();
   updatePerch();
@@ -129,6 +131,7 @@ function togglePanel() {
 
 // Shows the owl on its branch during a session, unless the panel is open or the owl was hidden.
 function updatePerch() {
+  if (quitting) return;
   const next = state().phase !== 'idle' && closeTo === 'minimized' && !panel.isVisible();
   if (next !== perched) {
     perched = next;
@@ -137,7 +140,7 @@ function updatePerch() {
       placePerch();
       perch.showInactive();
     } else {
-      hideTimer = setTimeout(() => perch.hide(), FADE_MS);
+      hideTimer = setTimeout(() => { if (!quitting) perch.hide(); }, FADE_MS);
     }
   }
   publish();
@@ -145,7 +148,7 @@ function updatePerch() {
 
 // Tells the windows and the tray icon about the current state, but only when something visible changed.
 function publish() {
-  if (!panel || !perch) return;
+  if (!panel || !perch || quitting) return;
   const now = { ...state(), perched, near };
   if (now.rounds > rounds) cheerUntil = performance.now() + CHEER_MS;
   rounds = now.rounds;
@@ -177,7 +180,7 @@ function announce(events) {
 // Nothing is saved, so quitting with focus time asks first. Windows shutting down is never held up by this.
 async function beforeQuit(event) {
   const { totalMs } = state();
-  if (app.isQuitting || totalMs < 1000) { app.isQuitting = true; return; }
+  if (quitting || totalMs < 1000) { quitting = true; return; }
   event.preventDefault();
   if (asking) return;
   asking = true;
@@ -193,7 +196,7 @@ async function beforeQuit(event) {
   });
   asking = false;
   if (response !== 1) return;
-  app.isQuitting = true;
+  quitting = true;
   app.quit();
 }
 
@@ -251,14 +254,16 @@ if (!app.requestSingleInstanceLock()) {
     powerMonitor.on('suspend', () => { session.act('sleep', clock()); updatePerch(); });
     // The scaling or resolution changed, or a screen was plugged in or removed.
     for (const change of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(change, () => {
+      if (quitting) return;
       tray.setImage(trayIcon());
       placePerch();
       if (panel.isVisible()) placePanel();
     });
     setInterval(() => {
+      if (quitting) return;
       announce(session.tick(clock()));
       publish();
     }, 250);
-    setInterval(() => { if (perched || near) watchMouse(); }, 100);
+    setInterval(() => { if (!quitting && (perched || near)) watchMouse(); }, 100);
   });
 }

@@ -1,7 +1,7 @@
 {
   "name": "owlet",
   "productName": "Owlet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A tiny pixel owl that sits on a branch at the edge of your screen and studies with you.",
   "license": "MIT",
   "private": true,
@@ -21,6 +21,7 @@
     "appId": "io.github.owlet",
     "files": [
       "src/**",
+      "LICENSE",
       "package.json"
     ],
     "electronLanguages": [

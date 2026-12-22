@@ -11,9 +11,10 @@ function panelPosition(display, trayBounds, size) {
   const gap = MARGIN + (taskbarHides(display) ? TASKBAR : 0);
   const nearRight = trayBounds.x + trayBounds.width / 2 >= workArea.x + workArea.width / 2;
   const nearBottom = trayBounds.y + trayBounds.height / 2 >= workArea.y + workArea.height / 2;
+  const y = nearBottom ? workArea.y + workArea.height - size.height - gap : workArea.y + gap;
   return {
     x: Math.round(nearRight ? workArea.x + workArea.width - size.width - MARGIN : workArea.x + MARGIN),
-    y: Math.round(nearBottom ? workArea.y + workArea.height - size.height - gap : workArea.y + gap),
+    y: Math.round(Math.max(workArea.y, y)), // on a very small screen, keep the top of the panel in view
   };
 }
 

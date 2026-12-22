@@ -79,7 +79,7 @@ Starts only after you have used Owlet yourself and are happy with it.
 
 - [ ] Choose the public name and repository name
 - [ ] Write the public README: pictures, download, install, use, uninstall, the Windows warning, running from source
-- [ ] Add the MIT license
+- [x] Add the MIT license
 - [ ] Add the GitHub workflow: tests, a start test and the setup file build
 - [ ] Check the files and commit history for personal details
 - [ ] Test the setup file on a PC or account that never had the project
