@@ -92,7 +92,7 @@ Pause and Resume work during focus. A break can only be skipped.
 - Window to main, timer: `act(name, value)` with `start`, `pause`, `resume`, `stop`, `skipBreak`, `setMode`, `setSubject`. Unknown names are ignored.
 - Window to main, view: `view(name)` with `open`, `minimize`, `hide`
 - Panel to main: `setHeight(pixels)`, because the session list makes the panel taller
-- Taskbar owl to main: `showTools(yes)`, `grab()`, `drag(distance)`
+- Taskbar owl to main: `showTools()`, `grab()`, `drag(distance)`
 - Main to windows: `onState(state)`, on every change and once per second while visible
 
 ## 7. Look
@@ -142,7 +142,7 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 ## 10. Other decisions
 
-- **Owlet on the taskbar is a second window:** transparent, frameless, always on top and never focused. The window is cut to the outline of the owl, sign, shelf and books, so clicks beside them reach the window behind. An earlier version ignored the mouse until Windows reported it over the owl; that was fragile and lost clicks. It gets the same state from the main process as the panel, so there is still only one timer.
+- **Owlet on the taskbar is a second window:** transparent, frameless, always on top and never focused. The window is cut to the outline of the owl, sign, shelf and books, so clicks beside them reach the window behind. An earlier version ignored the mouse until Windows reported it over the owl; that was fragile and lost clicks. The main process alone remembers whether the buttons are showing, and it checks the real mouse position before hiding them. When the window kept its own copy, the two could disagree after the first session, and the buttons looked fine but could not be clicked. It gets the same state from the main process as the panel, so there is still only one timer.
 - **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side or top, Owlet sits on the bottom edge of the screen. If the taskbar hides itself, the shelf is placed just above the spot where it slides in, because the taskbar would otherwise cover it and catch its clicks. Owlet returns to its corner when the app restarts, because nothing is saved.
 - **Only one copy runs.** Starting the app again opens the existing panel.
 - **Installer instead of a portable file:** Windows notifications work reliably only with a Start menu shortcut, which the installer creates.

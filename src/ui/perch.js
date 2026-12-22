@@ -7,6 +7,7 @@ const CHEER_FRAMES = 8;
 let state = null;
 let frame = 0;
 let cheer = 0;
+let drag = null;
 
 function draw() {
   if (!state) return;
@@ -31,6 +32,8 @@ owlet.onState(next => {
   state = next;
   body.classList.toggle('out', state.perched);
   body.classList.toggle('shelf', state.shelf);
+  body.classList.toggle('over', state.tools);
+  if (!state.perched) drag = null;
   const [action, label] = format.mainAction(state);
   if ($('go').title !== label) {
     $('go').title = label;
@@ -55,20 +58,13 @@ setInterval(() => {
 
 $('go').onclick = () => owlet.act(format.mainAction(state)[0]);
 $('stop').onclick = () => owlet.act('stop');
-$('hide').onclick = () => { showTools(false); owlet.view('hide'); };
+$('hide').onclick = () => owlet.view('hide');
 
-// The buttons appear while the mouse is anywhere on the owl.
-function showTools(yes) {
-  if (body.classList.contains('over') === yes) return;
-  body.classList.toggle('over', yes);
-  owlet.showTools(yes);
-}
-document.addEventListener('pointermove', () => showTools(true));
-document.addEventListener('pointerdown', () => showTools(true));
-document.documentElement.addEventListener('mouseleave', () => { if (!drag) showTools(false); });
+// The buttons appear when the mouse moves over the owl. The main process remembers that they are showing, because it
+// also makes that part of the window clickable, and it hides them once the mouse is really gone.
+for (const type of ['pointermove', 'pointerdown']) document.addEventListener(type, () => owlet.showTools());
 
 // Click opens the panel, dragging moves the owl sideways.
-let drag = null;
 $('grab').onpointerdown = event => {
   if (event.button !== 0) return;
   drag = { from: event.screenX, moved: false };
@@ -84,6 +80,6 @@ $('grab').onpointermove = event => {
 $('grab').onpointerup = () => {
   const clicked = drag && !drag.moved;
   drag = null;
-  if (clicked) { showTools(false); owlet.view('open'); }
+  if (clicked) owlet.view('open');
 };
 $('grab').onpointercancel = () => { drag = null; };

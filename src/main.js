@@ -22,6 +22,7 @@ let hideTimer = null;
 let perchOffset = 0; // how far the owl was dragged from its corner
 let grabbedAt = 0;
 let tools = false; // the buttons above the owl are showing
+let shape = []; // the parts of the taskbar window that exist
 let shaped = '';
 
 const state = () => session.state(performance.now());
@@ -81,7 +82,14 @@ function shapePerch(rounds) {
   const key = `${Math.min(rounds, 8)} ${tools} ${shelf} ${cell}`;
   if (key === shaped) return;
   shaped = key;
-  perch.setShape(art.perchShape({ rounds, tools, shelf }, cell));
+  shape = art.perchShape({ rounds, tools, shelf }, cell);
+  perch.setShape(shape);
+}
+
+// Asks for the real position: changing the shape can make Windows report that the mouse left when it did not.
+function mouseOnPerch() {
+  const mouse = screen.getCursorScreenPoint(), { x, y } = perch.getBounds();
+  return shape.some(r => mouse.x >= x + r.x && mouse.x < x + r.x + r.width && mouse.y >= y + r.y && mouse.y < y + r.y + r.height);
 }
 
 function placePanel() {
@@ -142,7 +150,7 @@ function updatePerch() {
 // Tells the windows and the tray icon about the current state, but only when something visible changed.
 function publish() {
   if (!panel || !perch) return;
-  const now = { ...state(), perched, shelf: taskbarHides(screen.getPrimaryDisplay()) };
+  const now = { ...state(), perched, tools, shelf: taskbarHides(screen.getPrimaryDisplay()) };
   const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
   if (text === sent) return;
   sent = text;
@@ -184,7 +192,7 @@ function listenToWindows() {
     PANEL.height = Math.min(Math.ceil(height), 600);
     placePanel();
   });
-  on('tools', [perch], (fromPerch, yes) => { tools = yes === true && perched; shapePerch(state().rounds); });
+  on('tools', [perch], () => { tools = perched; publish(); });
   on('grab', [perch], () => { grabbedAt = perchOffset; });
   on('drag', [perch], (fromPerch, distance) => {
     if (!Number.isFinite(distance)) return;
@@ -219,6 +227,10 @@ if (!app.requestSingleInstanceLock()) {
       shapePerch(state().rounds);
       if (panel.isVisible()) placePanel();
     });
-    setInterval(() => { session.tick(performance.now()); publish(); }, 250);
+    setInterval(() => {
+      session.tick(performance.now());
+      if (tools && !mouseOnPerch()) tools = false;
+      publish();
+    }, 250);
   });
 }

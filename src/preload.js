@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld('owlet', {
   act: (name, value) => ipcRenderer.send('act', name, value),
   view: name => ipcRenderer.send('view', name), // 'open' | 'minimize' | 'hide'
   setHeight: height => ipcRenderer.send('height', height), // panel only
-  showTools: yes => ipcRenderer.send('tools', yes), // taskbar owl only
+  showTools: () => ipcRenderer.send('tools'), // taskbar owl only
   grab: () => ipcRenderer.send('grab'),
   drag: distance => ipcRenderer.send('drag', distance),
 });
