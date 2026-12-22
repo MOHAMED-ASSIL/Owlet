@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { clock, duration, hint, label, mainAction, mood } = require('../src/ui/format');
+const { clock, duration, hint, label, mainAction, mood, notice } = require('../src/ui/format');
 
 test('times are easy to read', () => {
   assert.deepEqual([0, 59, 600, 3600, 36061].map(clock), ['00:00', '00:59', '10:00', '1:00:00', '10:01:01']);
@@ -35,4 +35,10 @@ test('the hint fits the moment and the panel', () => {
   const all = [at({}), at({ progress: 0.9 }), at({ paused: true }), at({ cheering: true, rounds: 1 }), at({ phase: 'idle' }), at({ phase: 'idle', sessions: [{}] }), at({ phase: 'break' }), at({ phase: 'waiting' })];
   assert.equal(new Set(all).size, all.length);
   for (const text of all) assert.ok(text.length <= 36, text);
+});
+
+test('notifications say what happened', () => {
+  assert.deepEqual(notice('round', { rounds: 3 }), { title: 'Round 3 done!', body: 'You now have 3 books. Keep going, or take a short break.' });
+  assert.match(notice('focus-end', { rounds: 1 }).body, /first book.*5 minutes/);
+  assert.equal(notice('break-end', { rounds: 1 }).title, 'Break is over');
 });

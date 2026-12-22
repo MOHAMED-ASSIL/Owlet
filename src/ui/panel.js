@@ -34,7 +34,7 @@ function drawScene() {
     mood,
     progress: state.phase === 'break' ? 1 : state.progress,
     rounds: state.rounds,
-    f: calm.matches ? 0 : format.frame(mood, performance.now() - since),
+    f: calm.matches ? format.still(mood) : format.frame(mood, performance.now() - since),
     holding: art.propFor(state.subject),
   }));
 }

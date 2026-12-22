@@ -14,7 +14,7 @@ function draw() {
     mood,
     time: format.clock(state.seconds),
     rounds: state.rounds,
-    f: calm.matches ? 0 : format.frame(mood, performance.now() - since),
+    f: calm.matches ? format.still(mood) : format.frame(mood, performance.now() - since),
     holding: art.propFor(state.subject),
   });
   for (const [x, y, color] of pixels) {

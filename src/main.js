@@ -1,5 +1,5 @@
 const path = require('node:path');
-const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, dialog, ipcMain, nativeImage, powerMonitor, screen } = require('electron');
 const { panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
@@ -24,6 +24,8 @@ let perched = false;
 let hideTimer = null;
 let rounds = 0;
 let cheerUntil = 0; // a finished round is celebrated until then, in both windows at once
+let notice = null; // the last notification, kept so that clicking it still works
+let asking = false; // the question before quitting is open
 let near = false; // the mouse is close to the branch, so it fades
 
 // For trying things out from source: with --fast, a 25 minute round takes one minute.
@@ -160,6 +162,41 @@ function publish() {
   }
 }
 
+// Windows notifications for what the timer reports. Clicking one opens the panel.
+function announce(events) {
+  for (const event of events) {
+    const { title, body } = format.notice(event, state());
+    if (notice) notice.close();
+    // A finished round in stopwatch mode makes no sound: you are still studying.
+    notice = new Notification({ title, body, silent: event === 'round' });
+    notice.on('click', openPanel);
+    notice.show();
+  }
+}
+
+// Nothing is saved, so quitting with focus time asks first. Windows shutting down is never held up by this.
+async function beforeQuit(event) {
+  const { totalMs } = state();
+  if (app.isQuitting || totalMs < 1000) { app.isQuitting = true; return; }
+  event.preventDefault();
+  if (asking) return;
+  asking = true;
+  const { response } = await dialog.showMessageBox({
+    type: 'question',
+    title: 'Owlet',
+    message: 'Quit Owlet?',
+    detail: `You have studied for ${format.duration(totalMs)}. Owlet does not save anything, so this will be cleared.`,
+    buttons: ['Keep Owlet open', 'Quit'],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+  });
+  asking = false;
+  if (response !== 1) return;
+  app.isQuitting = true;
+  app.quit();
+}
+
 function listenToWindows() {
   // Only the panel has controls, so messages from anywhere else are ignored.
   const on = (channel, handler) => ipcMain.on(channel, (event, ...values) => {
@@ -167,7 +204,7 @@ function listenToWindows() {
   });
   on('act', (name, value) => {
     const { phase } = state();
-    session.act(name, clock(), value);
+    announce(session.act(name, clock(), value));
     if (name !== 'setSubject') cheerUntil = 0; // you are already moving on: end the celebration
     if (name === 'start' && phase !== state().phase) {
       if (phase === 'idle') closeTo = 'minimized';
@@ -193,9 +230,10 @@ if (!app.requestSingleInstanceLock()) {
   console.log('Owlet is already running. Its panel has been opened.');
   app.exit(); // at once, before Electron tries to use files that the running copy has open
 } else {
-  app.setAppUserModelId('io.github.owlet');
+  // Windows only shows notifications for a name it knows. From source, that is Electron itself.
+  app.setAppUserModelId(app.isPackaged ? 'io.github.owlet' : process.execPath);
   app.on('second-instance', () => { if (panel) openPanel(); });
-  app.on('before-quit', () => { app.isQuitting = true; });
+  app.on('before-quit', beforeQuit);
   app.whenReady().then(() => {
     look = 'asleep';
     tray = new Tray(trayIcon());
@@ -209,13 +247,14 @@ if (!app.requestSingleInstanceLock()) {
     createPanel();
     createPerch();
     listenToWindows();
+    powerMonitor.on('suspend', () => { session.act('sleep', clock()); updatePerch(); });
     screen.on('display-metrics-changed', () => {
       tray.setImage(trayIcon());
       placePerch();
       if (panel.isVisible()) placePanel();
     });
     setInterval(() => {
-      session.tick(clock());
+      announce(session.tick(clock()));
       publish();
     }, 250);
     setInterval(() => { if (perched || near) watchMouse(); }, 100);

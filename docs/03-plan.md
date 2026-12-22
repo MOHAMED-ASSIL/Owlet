@@ -55,10 +55,10 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 
 ## M5. Finishing touches
 
-- [ ] Notifications for focus end, break end and completed rounds
-- [ ] Confirmation before quitting if focus time would be lost
-- [ ] Pause on sleep, connected to Windows
-- [ ] All animations respect the Windows animation setting
+- [x] Notifications for focus end, break end and completed rounds
+- [x] Confirmation before quitting if focus time would be lost
+- [x] Pause on sleep, connected to Windows
+- [x] All animations respect the Windows animation setting
 
 **Check:** a short Pomodoro using temporary test times, a sleep and wake, and quitting mid-session. (F7, F17)
 
