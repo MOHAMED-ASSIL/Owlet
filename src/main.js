@@ -26,7 +26,7 @@ function publish() {
   if (text === sent) return;
   sent = text;
   panel.webContents.send('state', state);
-  tray.setToolTip(state.phase === 'idle' ? 'Pip' : `Pip: ${format.label(state)}, ${format.clock(state.seconds)}`);
+  tray.setToolTip(state.phase === 'idle' ? 'Owlet' : `Owlet: ${format.label(state)}, ${format.clock(state.seconds)}`);
   const nextLook = state.phase === 'break' ? 'break' : state.phase === 'focus' && !state.paused ? 'awake' : 'asleep';
   if (nextLook !== look) {
     look = nextLook;
@@ -37,7 +37,7 @@ function publish() {
 function createPanel() {
   panel = new BrowserWindow({
     ...PANEL,
-    title: 'Pip',
+    title: 'Owlet',
     show: false,
     frame: false,
     resizable: false,
@@ -47,7 +47,7 @@ function createPanel() {
     skipTaskbar: true,
     alwaysOnTop: true,
     backgroundColor: '#12141f',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), partition: 'pip', sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), partition: 'owlet', sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
   panel.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   panel.webContents.on('will-navigate', event => event.preventDefault());
@@ -58,7 +58,7 @@ function createPanel() {
   panel.on('close', event => {
     if (!app.isQuitting) { event.preventDefault(); closePanel(); } // Alt+F4 hides, only Quit quits
   });
-  // Windows often hides new tray icons, so show the panel at start to make clear that Pip is running.
+  // Windows often hides new tray icons, so show the panel at start to make clear that Owlet is running.
   // It opens without focus, so it stays until it has been clicked or closed.
   panel.webContents.on('did-finish-load', () => { sent = ''; publish(); });
   panel.once('ready-to-show', () => { placePanel(); panel.showInactive(); });
@@ -95,13 +95,13 @@ function togglePanel() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.setAppUserModelId('io.github.pip-owl');
+  app.setAppUserModelId('io.github.owlet');
   app.on('second-instance', () => { if (panel) openPanel(); });
   app.on('before-quit', () => { app.isQuitting = true; });
   app.whenReady().then(() => {
     look = 'asleep';
     tray = new Tray(trayIcon());
-    tray.setToolTip('Pip');
+    tray.setToolTip('Owlet');
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: 'Open', click: openPanel },
       { type: 'separator' },

@@ -1,4 +1,4 @@
-# Pip: System Design
+# Owlet: System Design
 
 Status: **final 2026-12-22**
 Based on: `01-requirements.md`
@@ -9,7 +9,7 @@ Based on: `01-requirements.md`
 |---|---|---|
 | Desktop app | **Electron** | Tray, notifications and sleep detection are built in. Uses only JavaScript, HTML and CSS. |
 | Interface | **Plain HTML, CSS, JavaScript** | Two small windows do not need a framework or a build step. |
-| Pip's drawing | **Pixel grid in code** | Text grids are easy to edit and stay sharp when enlarged. The tray icon has its own 16x16 grid to match its real size. |
+| Owlet's drawing | **Pixel grid in code** | Text grids are easy to edit and stay sharp when enlarged. The tray icon has its own 16x16 grid to match its real size. |
 | Tests | **Node's built-in test runner** | Nothing to install. |
 | Installer | **electron-builder** | Produces one setup file, installed per user without administrator rights. |
 
@@ -28,7 +28,7 @@ Electron apps have two sides: a **main process** that talks to Windows, and a **
 Main process                              Renderers (one per window)
 +-------------------------------+         +----------------------+
 | main.js                       |  state  | panel.js: the panel  |
-|  tray, window, notifications  | ------> | perch.js: taskbar Pip|
+|  tray, window, notifications  | ------> | perch.js: taskbar Owlet|
 |        |                      |         | pixels.js: drawings  |
 |  session.js                   | <------ |                      |
 |  timer rules, no Electron     | actions |                      |
@@ -36,7 +36,7 @@ Main process                              Renderers (one per window)
                      preload.js: the only bridge
 ```
 
-**Main rule:** the main process owns the truth and the windows only display it. That is why hiding or minimizing Pip cannot affect the timer.
+**Main rule:** the main process owns the truth and the windows only display it. That is why hiding or minimizing Owlet cannot affect the timer.
 
 ## 3. Components
 
@@ -46,8 +46,8 @@ Main process                              Renderers (one per window)
 | `main.js` | Tray icon, both windows and which one is showing, notifications, quit confirmation, sleep detection. |
 | `platform.js` | Window positions and other Windows-specific details, kept apart so other systems could be added later. |
 | `preload.js` | Exposes a few safe functions to the two windows. |
-| `panel.html/.css/.js` | The panel (Pip opened). |
-| `perch.html/.css/.js` | Pip on the taskbar (Pip minimized), with its hover buttons. |
+| `panel.html/.css/.js` | The panel (Owlet opened). |
+| `perch.html/.css/.js` | Owlet on the taskbar (Owlet minimized), with its hover buttons. |
 | `format.js` | Texts shared by the panel and the tray: times and state names. |
 | `pixels.js` | All drawings: tray icon, owl, scene, props, sign and digits. Shared by both windows. |
 
@@ -91,19 +91,19 @@ Pause and Resume work during focus. A break can only be skipped.
 
 - Window to main, timer: `act(name, value)` with `start`, `pause`, `resume`, `stop`, `skipBreak`, `setMode`, `setSubject`. Unknown names are ignored.
 - Window to main, view: `open()`, `minimize()`, `hide()`
-- Taskbar Pip to main: `setClickable(yes)`, `moveBy(pixels)`
+- Taskbar Owlet to main: `setClickable(yes)`, `moveBy(pixels)`
 - Main to windows: `onState(state)`, on every change and once per second while visible
 
 ## 7. Look
 
 Open `design/mockup.html` in a browser and click the owl next to the clock.
 
-- **Pip:** a purple pixel-art owl with coral headphones. The tray version is 16x16; the panel version is 20x17 and has more detail.
+- **Owlet:** a purple pixel-art owl with coral headphones. The tray version is 16x16; the panel version is 20x17 and has more detail.
 - **Tray icons:** three looks, drawn by the app at the exact size the screen needs, so there are no image files to maintain. Grey and asleep when idle or paused, purple and awake when focusing, purple and asleep on a break.
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
-- **Scene:** Pip studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
+- **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Pip on the taskbar:** the same owl with a wooden time sign and up to 8 books, on a transparent background with a dark outline. There is one Pip in three sizes:
+- **Owlet on the taskbar:** the same owl with a wooden time sign and up to 8 books, on a transparent background with a dark outline. There is one Owlet in three sizes:
 
   | Size | What you see | How to get there |
   |---|---|---|
@@ -113,12 +113,12 @@ Open `design/mockup.html` in a browser and click the owl next to the clock.
 
   Clicking outside returns to the last choice, minimized or hidden. Without a session, only the tray icon and panel are used.
 - **Props:** chosen by simple keyword matching on the subject. English keywords for now.
-- **Motion:** about three frames per second, only while the panel or Pip is visible. Off if animations are disabled in Windows settings.
+- **Motion:** about three frames per second, only while the panel or Owlet is visible. Off if animations are disabled in Windows settings.
 
 ## 8. Folder structure
 
 ```
-pip/
+owlet/
   package.json  README.md  .gitignore
   docs/         requirements, design, plan
   design/       mockup (uses the drawings in src/ui)
@@ -140,8 +140,8 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 ## 10. Other decisions
 
-- **Pip on the taskbar is a second window:** transparent, frameless, always on top and never focused. Mouse clicks pass through it except on the owl, the sign and the hover buttons. It gets the same state from the main process as the panel, so there is still only one timer.
-- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side, top or hidden, Pip sits on the bottom edge of the screen. Pip returns to its corner when the app restarts, because nothing is saved.
+- **Owlet on the taskbar is a second window:** transparent, frameless, always on top and never focused. Mouse clicks pass through it except on the owl, the sign and the hover buttons. It gets the same state from the main process as the panel, so there is still only one timer.
+- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side, top or hidden, Owlet sits on the bottom edge of the screen. Owlet returns to its corner when the app restarts, because nothing is saved.
 - **Only one copy runs.** Starting the app again opens the existing panel.
 - **Installer instead of a portable file:** Windows notifications work reliably only with a Start menu shortcut, which the installer creates.
 - **Subject** can be edited until the session is stopped.
@@ -158,4 +158,4 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 - **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, view changes (open, minimized, hidden) and the pixel drawings.
 - **Automatic start test:** GitHub starts the real app on Windows and checks that a session can run.
-- **By hand:** tray clicks, window positions, Pip above maximized and full-screen apps, clicks passing through, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.
+- **By hand:** tray clicks, window positions, Owlet above maximized and full-screen apps, clicks passing through, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.

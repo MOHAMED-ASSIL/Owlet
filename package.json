@@ -1,6 +1,6 @@
 {
-  "name": "pip-owl",
-  "productName": "Pip",
+  "name": "owlet",
+  "productName": "Owlet",
   "version": "0.1.0",
   "description": "A tiny pixel owl that sits on your Windows taskbar and studies with you.",
   "license": "MIT",

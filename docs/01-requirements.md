@@ -1,4 +1,4 @@
-# Pip: Requirements
+# Owlet: Requirements
 
 Status: **final 2026-12-22**
 
@@ -8,12 +8,12 @@ Starting to study is hard, and it is easy to lose track of how long you really s
 
 ## 2. Concept
 
-**Pip** is a small pixel-art owl with headphones that lives in the Windows system tray, next to the clock. It is drawn like a logo: blocky, flat and readable at 16 pixels.
+**Owlet** is a small pixel-art owl with headphones that lives in the Windows system tray, next to the clock. It is drawn like a logo: blocky, flat and readable at 16 pixels.
 
 - Clicking the tray icon opens a tiny terminal-style panel, right next to the icon, like the Windows clock flyout.
-- When a session starts, the panel closes and Pip **sits on the taskbar** in the bottom corner, on top of whatever is open, with a sign showing the time.
-- Pip reacts: it studies with you, sleeps when you pause, has a hot drink on breaks and jumps when you finish a round.
-- A bar fills over **25 minutes** of focus. Each full bar is a **round**, and each round adds a book to Pip's pile.
+- When a session starts, the panel closes and Owlet **sits on the taskbar** in the bottom corner, on top of whatever is open, with a sign showing the time.
+- Owlet reacts: it studies with you, sleeps when you pause, has a hot drink on breaks and jumps when you finish a round.
+- A bar fills over **25 minutes** of focus. Each full bar is a **round**, and each round adds a book to Owlet's pile.
 
 The motivation is a companion that wakes up when you work, a pile of books that shows your effort, and a bar that is never far from full.
 
@@ -38,16 +38,16 @@ The motivation is a companion that wakes up when you work, a pile of books that 
 | F6 | The app shows an icon in the system tray that looks different when focusing, on break, and idle or paused. |
 | F7 | The panel opens when the app starts. Clicking the icon opens or closes it. Right-clicking offers Open and Quit. Quit asks for confirmation if there is any focus time to lose. |
 | F8 | Pointing at the icon during a session shows the state and time. |
-| | **Panel (Pip opened)** |
-| F9 | The panel shows Pip, the time, the bar, the round count, the subject, the controls and the mode. |
+| | **Panel (Owlet opened)** |
+| F9 | The panel shows Owlet, the time, the bar, the round count, the subject, the controls and the mode. |
 | F10 | After the first finished session, the panel also shows total focus time and the list of sessions (subject and duration) since the app was opened. |
-| F11 | During a session, **Minimize** turns the panel into Pip on the taskbar, and **Hide in tray** leaves only the icon. Clicking elsewhere returns to whichever of the two was used last. |
-| | **Pip on the taskbar (Pip minimized)** |
-| F12 | Starting a session minimizes the panel. Pip then sits in the bottom right corner, on the edge of the taskbar, with the time and one book per round, above other windows such as a PDF or a document. |
-| F13 | Pointing at Pip shows buttons to pause or resume (skip during a break), stop, and hide in tray. Clicking Pip opens the panel, and dragging moves it sideways. |
-| F14 | Stopping from Pip opens the panel with the session summary. |
-| F15 | Pip never takes keyboard focus, and clicks on the empty space around it reach the window below. |
-| F16 | What Pip holds depends on the subject: a calculator, a laptop, a flask, or a book by default. |
+| F11 | During a session, **Minimize** turns the panel into Owlet on the taskbar, and **Hide in tray** leaves only the icon. Clicking elsewhere returns to whichever of the two was used last. |
+| | **Owlet on the taskbar (Owlet minimized)** |
+| F12 | Starting a session minimizes the panel. Owlet then sits in the bottom right corner, on the edge of the taskbar, with the time and one book per round, above other windows such as a PDF or a document. |
+| F13 | Pointing at Owlet shows buttons to pause or resume (skip during a break), stop, and hide in tray. Clicking Owlet opens the panel, and dragging moves it sideways. |
+| F14 | Stopping from Owlet opens the panel with the session summary. |
+| F15 | Owlet never takes keyboard focus, and clicks on the empty space around it reach the window below. |
+| F16 | What Owlet holds depends on the subject: a calculator, a laptop, a flask, or a book by default. |
 | | **Notifications** |
 | F17 | A Windows notification appears when a Pomodoro focus or break period ends, and when a round completes in stopwatch mode. |
 
@@ -56,7 +56,7 @@ The motivation is a companion that wakes up when you work, a pile of books that 
 - **No memory:** nothing is saved. Quitting clears the sessions, the total and the rounds.
 - **Active only when used:** the app does not start with the computer and sends no reminders when closed.
 - **Private:** no account, no network access, no tracking.
-- **Accurate:** the timer is correct even when Pip is hidden. If the PC sleeps, the sleep time is not counted.
+- **Accurate:** the timer is correct even when Owlet is hidden. If the PC sleeps, the sleep time is not counted.
 - **Light:** no noticeable effect on the PC while running.
 - **Look:** a small pixel-art logo and a compact terminal-style panel; the time is always easy to read.
 
@@ -70,10 +70,10 @@ The motivation is a companion that wakes up when you work, a pile of books that 
 - Given the app is running, clicking the icon and then Start begins a session.
 - No subject or setting is required.
 
-**S2. See my effort.** As a student, I want Pip to react while I study so that I feel like continuing.
-- Starting a session wakes Pip up, in the tray and on the taskbar.
-- After 25 minutes of focus in a session, the round count goes up by one, Pip jumps and a book is added.
-- While paused, Pip sleeps. While paused or on break, the bar does not move.
+**S2. See my effort.** As a student, I want Owlet to react while I study so that I feel like continuing.
+- Starting a session wakes Owlet up, in the tray and on the taskbar.
+- After 25 minutes of focus in a session, the round count goes up by one, Owlet jumps and a book is added.
+- While paused, Owlet sleeps. While paused or on break, the bar does not move.
 
 **S3. Study in Pomodoros.** As a student, I want timed focus and breaks so that I rest regularly.
 - When 25 minutes end, I am notified and the break starts automatically.
@@ -86,20 +86,20 @@ The motivation is a companion that wakes up when you work, a pile of books that 
 **S5. Not lose progress by accident.** As a student, I want a warning before quitting so that I do not clear my progress by mistake.
 - Quitting with focus time asks for confirmation. Quitting without any closes immediately.
 
-**S6. Keep Pip in sight.** As a student, I want Pip in the corner while I read or type so that I feel accompanied and can see my time.
-- Switching or maximizing windows does not hide Pip.
+**S6. Keep Owlet in sight.** As a student, I want Owlet in the corner while I read or type so that I feel accompanied and can see my time.
+- Switching or maximizing windows does not hide Owlet.
 - Typing in another app is never interrupted.
 - I can pause, resume and stop without opening the panel.
-- If I hide Pip, it stays hidden until I minimize the panel or start a new session.
+- If I hide Owlet, it stays hidden until I minimize the panel or start a new session.
 
-**S7. Install it easily.** As someone who found Pip on GitHub, I want to install it without technical knowledge so that I can start studying.
-- The README's first section links to the download and shows what Pip looks like.
-- Installing takes a few clicks, and Pip opens when it finishes.
+**S7. Install it easily.** As someone who found Owlet on GitHub, I want to install it without technical knowledge so that I can start studying.
+- The README's first section links to the download and shows what Owlet looks like.
+- Installing takes a few clicks, and Owlet opens when it finishes.
 - Uninstalling works from Windows Settings.
 
 ## 7. Out of scope for version 1
 
-Saved history, daily goals, streaks, weekly statistics, start with the computer, custom Pomodoro lengths, daily outfits for Pip, subject keywords in other languages, sounds, website blocking, cloud sync, automatic updates, macOS, Linux, phones and tablets.
+Saved history, daily goals, streaks, weekly statistics, start with the computer, custom Pomodoro lengths, daily outfits for Owlet, subject keywords in other languages, sounds, website blocking, cloud sync, automatic updates, macOS, Linux, phones and tablets.
 
 Saved history is the most likely next step. Streaks and weekly statistics depend on it.
 
@@ -114,10 +114,10 @@ Saved history is the most likely next step. Streaks and weekly statistics depend
 | Risk | Response |
 |---|---|
 | Without memory, motivation may fade after a few days | Use it for a week or two, then decide on saved history |
-| Pip distracts instead of helping | Small, slow motion; Pip can be hidden in the tray with one click |
-| Pip covers something in the corner | It is small and can be dragged sideways or hidden |
-| Pip may not show above some full-screen apps | Test with a full-screen PDF reader, browser and video; document any limits |
+| Owlet distracts instead of helping | Small, slow motion; Owlet can be hidden in the tray with one click |
+| Owlet covers something in the corner | It is small and can be dragged sideways or hidden |
+| Owlet may not show above some full-screen apps | Test with a full-screen PDF reader, browser and video; document any limits |
 | Windows hides new tray icons in the overflow menu | Explain in the README how to pin the icon |
-| Windows warns people because the app is not signed | Explain the warning honestly in the README; the source code is public. Signing costs money, so consider it if many people use Pip |
-| The name "Pip" is also Python's well-known package tool | Use a distinct repository and app name, such as `pip-owl`; decide before publishing |
+| Windows warns people because the app is not signed | Explain the warning honestly in the README; the source code is public. Signing costs money, so consider it if many people use Owlet |
+| "Owlet" is also a baby monitor brand | Fine for personal use. Check the name before publishing, and state that this project is unrelated |
 | Personal details become public on GitHub | Check the files and the commit history, including the commit email, before publishing |

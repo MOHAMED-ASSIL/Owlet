@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pip mockup</title>
+<title>Owlet mockup</title>
 <style>
   * { box-sizing:border-box; }
   body { margin:0; height:100vh; overflow:hidden; background:#4b7283; color:#fff1d6; font:13px/1.5 "Cascadia Mono",Consolas,monospace; }
@@ -82,26 +82,26 @@
   <h2>4. Runoff and infiltration</h2><p>Some water flows over the ground into streams and rivers. The rest soaks into the soil and can become groundwater, which moves slowly and may stay underground for a very long time.</p>
   <h2>Review questions</h2><p>What drives evaporation? Why do clouds form when air rises? What happens to rain that does not flow into a river?</p>
 </article></div></section>
-<section class="app" id="write" hidden><header>My notes</header><textarea aria-label="My notes" placeholder="Type here. Pip stays in the corner."></textarea></section>
-<div class="perch" id="perch" hidden><canvas id="pip" width="78" height="38"></canvas><div class="mini" id="mini">
+<section class="app" id="write" hidden><header>My notes</header><textarea aria-label="My notes" placeholder="Type here. Owlet stays in the corner."></textarea></section>
+<div class="perch" id="perch" hidden><canvas id="owlet" width="78" height="38"></canvas><div class="mini" id="mini">
   <div class="tools"><div role="toolbar" aria-label="Session"><button class="icon" id="miniGo"></button><button class="icon" id="miniStop" title="Stop session" aria-label="Stop session"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/></svg></button><button class="icon" id="miniHide" title="Hide in tray" aria-label="Hide in tray"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div></div>
-  <button id="grab" aria-label="Open Pip"></button></div></div>
-<section class="panel" id="panel" aria-label="Pip" hidden>
-  <div class="window"><button class="icon" id="shrink" title="Minimize to Pip" aria-label="Minimize to Pip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11h8"/></svg></button><button class="icon" id="hide" title="Hide in tray" aria-label="Hide in tray"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
-  <canvas id="scene" width="72" height="34" style="width:288px;height:136px" role="img" aria-label="Pip the owl"></canvas>
+  <button id="grab" aria-label="Open Owlet"></button></div></div>
+<section class="panel" id="panel" aria-label="Owlet" hidden>
+  <div class="window"><button class="icon" id="shrink" title="Minimize to Owlet" aria-label="Minimize to Owlet"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11h8"/></svg></button><button class="icon" id="hide" title="Hide in tray" aria-label="Hide in tray"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+  <canvas id="scene" width="72" height="34" style="width:288px;height:136px" role="img" aria-label="Owlet the owl"></canvas>
   <div class="body">
     <div class="row"><div id="time" role="timer"></div><div class="state"><span id="state"></span><small id="rounds"></small></div></div>
     <div class="bar" id="bar"></div>
     <label class="subject">&gt;<input id="subject" aria-label="Subject" placeholder="what are you studying?" maxlength="40"></label>
     <div class="keys"><button id="go"></button><button id="stop">stop</button></div>
-    <div class="row"><canvas id="logo" role="img" aria-label="Pip"></canvas>
+    <div class="row"><canvas id="logo" role="img" aria-label="Owlet"></canvas>
       <div class="modes"><button data-mode="stopwatch">stopwatch</button><button data-mode="pomodoro">pomodoro</button></div></div>
     <ul class="log" id="log" hidden></ul>
   </div>
 </section>
 <footer class="taskbar">
   <div class="demo"><button data-app="pdf">Read PDF</button><button data-app="write">Write</button><button data-app="">Desktop</button><span>demo:</span><button id="skip">Skip 5 min</button><button id="round">Finish round</button></div>
-  <button class="tray" id="tray" aria-label="Pip" aria-expanded="false" aria-controls="panel"><canvas id="icon" width="16" height="16"></canvas></button>
+  <button class="tray" id="tray" aria-label="Owlet" aria-expanded="false" aria-controls="panel"><canvas id="icon" width="16" height="16"></canvas></button>
   <div class="clock" id="clock"></div>
 </footer>
 <script src="../src/ui/pixels.js"></script>
@@ -166,17 +166,17 @@
       $('miniGo').innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${{ pause: 'M5.5 4v8M10.5 4v8', 'skip break': 'M4 4l6 4-6 4zM12.5 4v8' }[label] || 'M5 3.5l7 4.5-7 4.5z'}"/></svg>`;
     }
     $('shrink').hidden = phase === 'idle';
-    $('tray').title = phase === 'idle' ? 'Pip' : `Pip: ${$('state').textContent}, ${clock}`;
+    $('tray').title = phase === 'idle' ? 'Owlet' : `Owlet: ${$('state').textContent}, ${clock}`;
     paint($('icon'), art.icon(!running ? 'asleep' : phase === 'break' ? 'break' : 'awake'));
     const d = new Date();
     $('clock').innerHTML = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '<br>' + d.toLocaleDateString();
   }
   function drawPerch() {
     $('perch').hidden = sink >= 24;
-    if (sink < 24) paint($('pip'), art.perch({ ...view, sink }));
+    if (sink < 24) paint($('owlet'), art.perch({ ...view, sink }));
   }
-  // One Pip, three sizes: panel (open), owl on the taskbar (minimized), tray icon only (hidden).
-  // corner: where Pip goes when the panel closes. true = taskbar, false = tray only.
+  // One Owlet, three sizes: panel (open), owl on the taskbar (minimized), tray icon only (hidden).
+  // corner: where Owlet goes when the panel closes. true = taskbar, false = tray only.
   function climb() {
     const goal = corner && phase !== 'idle' && $('panel').hidden ? 0 : 24;
     if (sink === goal) return;
@@ -231,7 +231,7 @@
   };
   $('grab').onclick = () => { if (!drag || !drag.moved) open(true); drag = null; };
   $('grab').onpointercancel = () => { drag = null; };
-  letters($('logo'), 'PIP', '#a78bfa', 3);
+  letters($('logo'), 'OWLET', '#a78bfa', 3);
   setInterval(() => { frame++; if (cheer) cheer--; update(); }, 350);
   setInterval(climb, 40);
   showApp();

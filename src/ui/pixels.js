@@ -1,4 +1,4 @@
-// All of Pip's pixel art. Every function returns plain pixels: [x, y, color].
+// All of Owlet's pixel art. Every function returns plain pixels: [x, y, color].
 (function (root) {
   const COLORS = { '#': '#a78bfa', d: '#7c5fd6', l: '#cdbcff', w: '#fff1d6', k: '#17171c', b: '#ffc53d', h: '#ff6b6b',
     c: '#22b8a6', t: '#b9a98c', m: '#4aa8ff', s: '#dfe7ff' };
@@ -31,7 +31,7 @@
   const LAPTOP = ['.aaaaaaaaaaaa.', '.aaaaaaaaaaaa.', '.aaaaaccaaaaa.', '.aaaaaccaaaaa.', '.aaaaaaaaaaaa.', 'gggggggggggggg'];
   const FLASK = ['.gggg.', '.gwwg.', '.gwwg.', '.gnng.', 'gnnnng', 'gnnnng', 'gggggg'];
   const PROP_COLORS = { ...COLORS, g: '#3b4160', n: '#7ee787', a: '#c9cede' };
-  // What Pip holds while you study, chosen from the subject you type.
+  // What Owlet holds while you study, chosen from the subject you type.
   const SUBJECTS = [
     ['calculator', /math|algebra|calcul|geometr|statisti|account|financ/i],
     ['laptop', /program|cod(e|ing)|computer|python|java|web|software|algorithm/i],
@@ -96,16 +96,17 @@
   const GLYPHS = { 0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['##.', '.#.', '.#.', '.#.', '###'], 2: ['###', '..#', '###', '#..', '###'],
     3: ['###', '..#', '.##', '..#', '###'], 4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '###', '..#', '###'],
     6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '..#', '.#.', '.#.'], 8: ['###', '#.#', '###', '#.#', '###'],
-    9: ['###', '#.#', '###', '..#', '###'], ':': ['.', '#', '.', '#', '.'], P: ['###', '#.#', '###', '#..', '#..'], I: ['#', '#', '#', '#', '#'] };
+    9: ['###', '#.#', '###', '..#', '###'], ':': ['.', '#', '.', '#', '.'], O: ['###', '#.#', '#.#', '#.#', '###'],
+    W: ['#...#', '#...#', '#.#.#', '#.#.#', '.#.#.'], L: ['#..', '#..', '#..', '#..', '###'], E: ['###', '#..', '##.', '#..', '###'], T: ['###', '.#.', '.#.', '.#.', '.#.'] };
   function text(str, color) {
     let x = 0; const p = [];
     for (const ch of str) { p.push(...stamp(GLYPHS[ch], x, 0, { '#': color })); x += GLYPHS[ch][0].length + 1; }
     return { pixels: p, w: x - 1, h: 5 };
   }
 
-  // --- Pip on the taskbar: transparent, with a dark outline so it shows on any page ---
+  // --- Owlet on the taskbar: transparent, with a dark outline so it shows on any page ---
   const PERCH_W = 78, PERCH_H = 38;
-  // sink: how many pixels Pip is still below the taskbar edge (0 = fully out).
+  // sink: how many pixels Owlet is still below the taskbar edge (0 = fully out).
   function perch({ mood, time, rounds, f, holding, sink }) {
     const p = [], base = PERCH_H + sink;
     const t = text(time, '#17171c'), w = t.w + 6, left = 33 - w;

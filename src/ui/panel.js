@@ -86,22 +86,22 @@ function show(next) {
   drawScene();
 }
 
-$('go').onclick = () => pip.act(mainAction()[0]);
-$('stop').onclick = () => pip.act('stop');
-$('subject').oninput = () => pip.act('setSubject', $('subject').value);
+$('go').onclick = () => owlet.act(mainAction()[0]);
+$('stop').onclick = () => owlet.act('stop');
+$('subject').oninput = () => owlet.act('setSubject', $('subject').value);
 $('subject').onkeydown = event => {
   if (event.key !== 'Enter') return;
   $('subject').blur();
-  if (state.phase === 'idle') pip.act('start');
+  if (state.phase === 'idle') owlet.act('start');
 };
-for (const button of document.querySelectorAll('[data-mode]')) button.onclick = () => pip.act('setMode', button.dataset.mode);
+for (const button of document.querySelectorAll('[data-mode]')) button.onclick = () => owlet.act('setMode', button.dataset.mode);
 
-letters($('logo'), 'PIP', '#a78bfa', 3);
-new ResizeObserver(() => pip.setHeight(document.body.offsetHeight)).observe(document.body);
+letters($('logo'), 'OWLET', '#a78bfa', 3);
+new ResizeObserver(() => owlet.setHeight(document.body.offsetHeight)).observe(document.body);
 setInterval(() => {
   if (document.hidden) return;
   frame++;
   if (cheer) cheer--;
   drawScene();
 }, 350);
-pip.onState(show);
+owlet.onState(show);

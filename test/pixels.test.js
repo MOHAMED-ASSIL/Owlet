@@ -10,7 +10,7 @@ test('tray icons fit 16x16 and look different', () => {
   assert.equal(new Set(icons.map(i => JSON.stringify(i))).size, 3);
 });
 
-test('scene and taskbar Pip stay inside their canvas in every mood', () => {
+test('scene and taskbar Owlet stay inside their canvas in every mood', () => {
   for (const mood of ['asleep', 'focus', 'break', 'cheer']) {
     for (const holding of ['book', 'calculator', 'laptop', 'flask']) {
       for (let f = 0; f < 24; f++) {
@@ -21,7 +21,7 @@ test('scene and taskbar Pip stay inside their canvas in every mood', () => {
   }
 });
 
-test('the subject decides what Pip holds', () => {
+test('the subject decides what Owlet holds', () => {
   const cases = { Math: 'calculator', 'PYTHON basics': 'laptop', Biology: 'flask', History: 'book', '': 'book' };
   for (const [subject, prop] of Object.entries(cases)) assert.equal(art.propFor(subject), prop);
 });

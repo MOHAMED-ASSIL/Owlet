@@ -1,4 +1,4 @@
-# Pip: Build Plan
+# Owlet: Build Plan
 
 Status: **final 2026-12-22**
 Based on: `01-requirements.md` and `02-design.md`
@@ -36,7 +36,7 @@ Each milestone ends with something you can try, and one or more git commits. We 
 
 **Check:** you can do a real study session. (F8 to F10)
 
-## M4. Pip on the taskbar
+## M4. Owlet on the taskbar
 
 - [ ] Add the transparent window on the taskbar edge, never taking focus
 - [ ] Three sizes: open, minimized, hidden in tray
@@ -45,7 +45,7 @@ Each milestone ends with something you can try, and one or more git commits. We 
 - [ ] Test at 100%, 125% and 150% scaling, and with the taskbar set to hide itself
 - [ ] Test above a maximized and a full-screen PDF, a text editor and a video
 
-**Check:** read a PDF and type a document with Pip in the corner. (F11 to F16)
+**Check:** read a PDF and type a document with Owlet in the corner. (F11 to F16)
 
 ## M5. Finishing touches
 
@@ -63,11 +63,11 @@ Each milestone ends with something you can try, and one or more git commits. We 
 - [ ] Review the code and finish the README, including how to pin the icon
 - [ ] Install it and use it for a real study session
 
-**Check:** Pip installs, opens from its shortcut and works without the project folder.
+**Check:** Owlet installs, opens from its shortcut and works without the project folder.
 
 ## M7. Publish on GitHub
 
-Starts only after you have used Pip yourself and are happy with it.
+Starts only after you have used Owlet yourself and are happy with it.
 
 - [ ] Choose the public name and repository name
 - [ ] Write the public README: pictures, download, install, use, uninstall, the Windows warning, running from source
@@ -77,7 +77,7 @@ Starts only after you have used Pip yourself and are happy with it.
 - [ ] Test the setup file on a PC or account that never had the project
 - [ ] Publish the repository and the first release
 
-**Check:** a friend can install and use Pip with only the GitHub link.
+**Check:** a friend can install and use Owlet with only the GitHub link.
 
 ## Done when
 
