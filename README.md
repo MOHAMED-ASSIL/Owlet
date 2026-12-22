@@ -2,6 +2,24 @@
 
 A tiny pixel owl that sits on a branch at the edge of your screen and studies with you. **Work in progress.**
 
+## Install
+
+Open `Owlet-Setup-1.0.0.exe`. It needs no administrator rights, and Owlet opens when it finishes. After that, open it from the Start menu.
+
+Windows may show a blue "Windows protected your PC" message, because the installer is not signed (that costs money). Choose **More info**, then **Run anyway**, only if you got the file from this project.
+
+To remove it: Windows **Settings > Apps > Installed apps > Owlet > Uninstall**.
+
+## Use
+
+The panel opens, and a small grey owl appears next to the clock. Windows often hides new icons: click the **^** arrow near the clock and drag the owl out next to it. If there is no **^** arrow, open Windows **Settings > Personalization > Taskbar > Other system tray icons** and turn on **Owlet** (listed as **Electron** when run from source).
+
+- **Click** the owl to open or close the panel. **Right-click** it for Open and Quit.
+- **Start** a session, and the owl moves to a branch at the right edge of your screen. Clicks pass through it, and it fades when the mouse comes near.
+- Every **25 minutes** of focus earns a book. **Stopwatch** counts up until you stop; **Pomodoro** adds a 5 minute break after each round.
+- **Hide in tray** (the x at the top right of the panel) removes the branch. The timer keeps running.
+- **Nothing is saved:** quitting clears your sessions, so Owlet asks first.
+
 ## Run from source
 
 You need Windows 10 or 11 and [Node.js](https://nodejs.org) (version 22 or newer).
@@ -11,19 +29,15 @@ npm install
 npm start
 ```
 
-The panel opens, and a small grey owl appears next to the clock. Windows often hides new icons: click the **^** arrow near the clock and drag the owl out next to it.
-
-If there is no **^** arrow, open Windows **Settings > Personalization > Taskbar > Other system tray icons** and turn on **Owlet** (listed as **Electron** when run from source).
-
-- **Click** the owl to open or close the panel.
-- **Right-click** it for Open and Quit.
-
 To try it out quickly, `npm run fast` makes time run 25 times faster, so a 25 minute round takes one minute.
 
-## Test
+## Test and build
 
 ```
 npm test
+npm run dist
 ```
+
+`npm run dist` makes the installer in the `dist` folder.
 
 The documents in `docs/` describe what Owlet does, how it is built and what comes next.

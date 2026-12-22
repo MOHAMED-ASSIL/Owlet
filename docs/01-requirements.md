@@ -1,6 +1,6 @@
 # Owlet: Requirements
 
-Status: **final 2026-12-22**, including the change from the taskbar to a branch
+Status: **final 2026-12-22**, final design agreed the same day
 
 ## 1. Problem
 
@@ -12,7 +12,7 @@ Starting to study is hard, and it is easy to lose track of how long you really s
 
 - Clicking the tray icon opens a tiny terminal-style panel, right next to the icon, like the Windows clock flyout.
 - When a session starts, the panel closes and Owlet **sits on a branch** that grows from the right edge of the screen, on top of whatever is open, with a hanging sign that shows the time.
-- Owlet reacts: it studies with you, has a hot drink on breaks and jumps when you finish a round. When you pause, it sleeps in a hammock while a squirrel tries to steal a book.
+- Owlet reacts: it studies with you, has a hot drink on breaks and jumps when you finish a round. When you pause, it sleeps in a hammock while a squirrel tries to steal a book. When you finish a round, the squirrel comes as a friend and they dance.
 - A bar fills over **25 minutes** of focus. Each full bar is a **round**, and each round adds a book to Owlet's branch.
 
 The motivation is a companion that wakes up when you work, a row of books that shows your effort, and a bar that is never far from full.
@@ -48,9 +48,10 @@ The motivation is a companion that wakes up when you work, a row of books that s
 | F14 | When the mouse comes near, Owlet becomes almost invisible, and it returns when the mouse leaves. |
 | F15 | Owlet never takes keyboard focus. |
 | F16 | What Owlet holds depends on the subject: a calculator, a laptop, a flask, or a book by default. |
-| F18 | While paused, or while Pomodoro waits for the next start, the panel simply shows Owlet asleep. On the branch, Owlet sleeps in a hammock and a squirrel comes looking for books. If there are books, it tries to steal one: Owlet opens its eyes, and the squirrel puts it back and runs away. If there are none, it finds nothing and leaves, and Owlet sleeps on. The round count never changes. |
+| F17 | While paused, or while Pomodoro waits for the next start, the panel simply shows Owlet asleep. On the branch, Owlet sleeps in a hammock and a squirrel comes looking for books. If there are books, it tries to steal one: Owlet opens its eyes, and the squirrel puts it back and runs away. If there are none, it finds nothing and leaves, and Owlet sleeps on. The round count never changes. |
+| F18 | When a round is finished, both places celebrate for about 5 seconds: the new book drops in, Owlet jumps and the sign or bar turns gold. On the branch the squirrel joins for a high five and a dance. In the panel Owlet throws a graduation cap. Pressing any button ends it. |
 | | **Notifications** |
-| F17 | A Windows notification appears when a Pomodoro focus or break period ends, and when a round completes in stopwatch mode. |
+| F19 | A Windows notification appears when a Pomodoro focus or break period ends, and silently when a round completes in stopwatch mode. Clicking it opens the panel. |
 
 ## 5. Non-functional requirements
 
@@ -59,8 +60,7 @@ The motivation is a companion that wakes up when you work, a row of books that s
 - **Private:** no account, no network access, no tracking.
 - **Accurate:** the timer is correct even when Owlet is hidden. If the PC sleeps, the sleep time is not counted.
 - **Light:** no noticeable effect on the PC while running.
-- **Look:** a small pixel-art logo and a compact terminal-style panel; the time is always easy to read.
-
+- **Look:** a small pixel-art logo and a compact terminal-style panel; the time is always easy to read. If animations are turned off in Windows, Owlet stays still.
 - **Easy to install:** one setup file, nothing else to install, no configuration, no administrator rights.
 - **Works on any Windows 10 or 11 PC:** different screen sizes, display scaling, several monitors, and any taskbar position.
 - **Independent of the machine:** no fixed paths, user names or personal details in the code. Changing the clock or time zone does not affect the timer.
@@ -74,7 +74,7 @@ The motivation is a companion that wakes up when you work, a row of books that s
 **S2. See my effort.** As a student, I want Owlet to react while I study so that I feel like continuing.
 - Starting a session wakes Owlet up, in the tray and on the branch.
 - After 25 minutes of focus in a session, the round count goes up by one, Owlet celebrates and a book is added.
-- While paused, Owlet sleeps. While paused or on break, the bar does not move.
+- While paused, Owlet sleeps. While paused, the bar does not move. On a break, it shows the break time that is left.
 
 **S3. Study in Pomodoros.** As a student, I want timed focus and breaks so that I rest regularly.
 - When 25 minutes end, I am notified and the break starts automatically.
@@ -116,7 +116,7 @@ Saved history is the most likely next step. Streaks and weekly statistics depend
 | Risk | Response |
 |---|---|
 | Without memory, motivation may fade after a few days | Use it for a week or two, then decide on saved history |
-| Owlet distracts instead of helping | Small, slow motion; the squirrel only appears during a pause; Owlet can be hidden in the tray with one click |
+| Owlet distracts instead of helping | Small, slow motion; the squirrel only appears during a pause and for a few seconds after a round; Owlet can be hidden in the tray with one click |
 | Owlet covers something | Clicks pass through it, it fades when the mouse comes near, and it can be hidden |
 | Owlet may not show above some full-screen apps | Test with a full-screen PDF reader, browser and video; document any limits |
 | Windows hides new tray icons in the overflow menu | Explain in the README how to pin the icon |

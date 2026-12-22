@@ -1,17 +1,38 @@
 {
   "name": "owlet",
   "productName": "Owlet",
-  "version": "0.1.0",
-  "description": "A tiny pixel owl that sits on your Windows taskbar and studies with you.",
+  "version": "1.0.0",
+  "description": "A tiny pixel owl that sits on a branch at the edge of your screen and studies with you.",
   "license": "MIT",
   "private": true,
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "fast": "electron . --fast",
-    "test": "node --test"
+    "test": "node --test",
+    "dist": "node scripts/icon.js && electron-builder --win --publish never"
   },
   "devDependencies": {
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "MOHAMED-ASSIL",
+  "build": {
+    "appId": "io.github.owlet",
+    "files": [
+      "src/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "dist/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "Owlet-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": true
+    }
   }
 }

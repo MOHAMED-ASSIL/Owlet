@@ -1,6 +1,6 @@
 # Owlet: Build Plan
 
-Status: **final 2026-12-22**, including the change from the taskbar to a branch
+Status: **final 2026-12-22**, final design agreed the same day
 Based on: `01-requirements.md` and `02-design.md`
 
 Each milestone ends with something you can try, and one or more git commits. We move on when it works.
@@ -51,7 +51,7 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 - [x] Test at 100%, 125%, 150% and 200% scaling (at 175% the window can end 1 unit past the edge, which is not visible on one screen)
 - [ ] Test above a maximized and a full-screen PDF, a text editor and a video
 
-**Check after each step.** At the end: read a PDF and type a document with the branch on screen. (F11 to F16, F18)
+**Check after each step.** At the end: read a PDF and type a document with the branch on screen. (F11 to F18)
 
 ## M5. Finishing touches
 
@@ -60,13 +60,15 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 - [x] Pause on sleep, connected to Windows
 - [x] All animations respect the Windows animation setting
 
-**Check:** a short Pomodoro using temporary test times, a sleep and wake, and quitting mid-session. (F7, F17)
+**Check:** a short Pomodoro using temporary test times, a sleep and wake, and quitting mid-session. (F7, F19)
 
 ## M6. Installer and personal use
 
-- [ ] Create the app icon and the installer
-- [ ] Measure memory use and installer size
-- [ ] Review the code and finish the README, including how to pin the icon
+- [x] Agree on the final design, and make all documents match the app
+- [x] Create the app icon and the installer
+- [x] Measure memory use and installer size
+- [x] Review the code and finish the README, including how to pin the icon
+- [x] Run the full checks on the packaged app
 - [ ] Install it and use it for a real study session
 
 **Check:** Owlet installs, opens from its shortcut and works without the project folder.
@@ -87,4 +89,4 @@ Starts only after you have used Owlet yourself and are happy with it.
 
 ## Done when
 
-All requirements F1 to F18 work in the installed app, all tests pass, and someone else can install it from GitHub.
+All requirements F1 to F19 work in the installed app, all tests pass, and someone else can install it from GitHub.

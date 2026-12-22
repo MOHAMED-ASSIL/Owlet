@@ -1,6 +1,6 @@
 # Owlet: System Design
 
-Status: **final 2026-12-22**, including the change from the taskbar to a branch
+Status: **final 2026-12-22**, final design agreed the same day
 Based on: `01-requirements.md`
 
 ## 1. Technology
@@ -18,7 +18,7 @@ Based on: `01-requirements.md`
 - **Tauri:** much smaller and lighter, but needs Rust and Microsoft's C++ build tools, plus a second language to learn.
 - **Python with a tray library:** a small start, but a colorful animated panel is harder to build and package.
 
-**The trade-off:** Electron includes a whole browser engine, so expect an installer of roughly 100 MB and memory use of 100 MB or more. That is acceptable for an app open only while studying. We will measure it, and Tauri remains an option because the interface code could be reused.
+**The trade-off:** Electron includes a whole browser engine, so the installer is about 113 MB and memory use about 135 MB. That is acceptable for an app open only while studying. Drawing without the graphics card saves about 80 MB of memory. Tauri remains an option because the interface code could be reused.
 
 ## 2. Architecture
 
@@ -28,7 +28,7 @@ Electron apps have two sides: a **main process** that talks to Windows, and a **
 Main process                              Renderers (one per window)
 +-------------------------------+         +----------------------+
 | main.js                       |  state  | panel.js: the panel  |
-|  tray, window, notifications  | ------> | perch.js: the branch  |
+|  tray, window, notifications  | ------> | perch.js: the branch |
 |        |                      |         | pixels.js: drawings  |
 |  session.js                   | <------ |                      |
 |  timer rules, no Electron     | actions |                      |
@@ -55,17 +55,20 @@ Main process                              Renderers (one per window)
 ## 4. Data model (in memory only)
 
 ```
-state = {
-  mode:       'stopwatch' | 'pomodoro'
-  phase:      'idle' | 'focus' | 'break' | 'waiting'
-  paused:     true | false
-  subject:    text
-  elapsedMs:  time in the current phase
-  sessionMs:  focus time in the current session
-  sessions:   [ { subject, focusMs } ]   finished sessions
-  view:       'open' | 'minimized' | 'hidden'
-  closeTo:    'minimized' | 'hidden'     where the panel goes when it closes
-}
+session.js
+  mode:      'stopwatch' | 'pomodoro'
+  phase:     'idle' | 'focus' | 'break' | 'waiting'
+  subject:   text
+  since:     when the running phase started or resumed, null while nothing runs
+  before:    time in this phase before the last pause
+  earlier:   focus time from earlier Pomodoros of this session
+  sessions:  [ { subject, focusMs } ]   finished sessions
+
+main.js
+  closeTo:    'minimized' | 'hidden'    where the owl goes when the panel closes
+  perched:    the branch is showing
+  near:       the mouse is close to the branch
+  cheerUntil: when the celebration ends
 ```
 
 Totals, the bar and rounds are not stored, because they can be calculated. Rounds are the full 25-minute blocks in each session, added together.
@@ -91,9 +94,9 @@ Pause and Resume work during focus. A break can only be skipped.
 ## 6. Bridge between the windows and main
 
 - Window to main, timer: `act(name, value)` with `start`, `pause`, `resume`, `stop`, `skipBreak`, `setMode`, `setSubject`. Unknown names are ignored.
-- Window to main, view: `view(name)` with `open`, `minimize`, `hide`
+- Window to main, view: `view(name)` with `minimize`, `hide`
 - Panel to main: `setHeight(pixels)`, because the session list makes the panel taller
-- Main to windows: `onState(state)`, on every change and once per second while visible
+- Main to windows: `onState(state)`, whenever something visible changes, so about once per second while time runs
 - Main to the branch: `near`, part of the state, tells it to fade while the mouse is close
 - The branch sends nothing back
 
@@ -129,14 +132,16 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 
 ```
 owlet/
-  package.json  README.md  .gitignore
+  package.json  package-lock.json  README.md  .gitignore  .gitattributes
   docs/         requirements, design, plan
   design/       branch-mockup.html
   src/          main.js  preload.js  session.js  platform.js
   src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  branch.js  pixels.js  format.js
-  assets/       app icon for the installer
-  test/         session.test.js  pixels.test.js  platform.test.js
-  LICENSE       .github/workflows/  (tests and release builds)
+  scripts/      icon.js (draws the app icon from the tray icon's pixels)
+  test/         session, format, platform, pixels and branch tests
+  dist/         the finished installer, made by `npm run dist` (not in git)
+
+Added when publishing: LICENSE and .github/workflows/ (tests and release builds)
 ```
 
 There is no `.env` file because the app has no secrets or machine-specific values.
@@ -156,6 +161,7 @@ There is no `.env` file because the app has no secrets or machine-specific value
 - **Position:** the right edge of the main screen's free area, 88 px from the top, which is below the window buttons and the address bar of a maximized browser. The taskbar can be anywhere and can hide itself without affecting it.
 - **Only one copy runs.** Starting the app again opens the existing panel.
 - **Installer instead of a portable file:** Windows notifications work reliably only with a Start menu shortcut, which the installer creates.
+- **Quitting** asks first when there is focus time to lose. Every way to quit goes through the same check, but Windows shutting down is never held up.
 - **Subject** can be edited until the session is stopped.
 
 ## 11. Sharing on GitHub
@@ -168,6 +174,6 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 ## 12. Testing
 
-- **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, view changes (open, minimized, hidden) and the pixel drawings.
+- **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, words and notifications, window positions and the pixel drawings.
 - **Automatic start test:** GitHub starts the real app on Windows and checks that a session can run.
 - **By hand:** tray clicks, window positions, Owlet above maximized and full-screen apps, clicks passing through and fading, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.

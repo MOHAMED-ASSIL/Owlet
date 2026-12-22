@@ -131,9 +131,9 @@
 
   // --- A finished round: for once the squirrel is a friend. It runs in, they high five, dance, and it runs home. ---
   const FRIEND_X = 55;
-  function celebration(f, holding) {
+  function celebration(f) {
     const dancing = f >= 7 && f < 13, sway = dancing ? [0, 1, 0, -1][Math.floor(f) % 4] : 0;
-    const p = [...(f < 7 ? art.confetti(f, W, TOP) : []), ...outlined(art.owl('cheer', OWL_X + sway, TOP - 17, f, holding))];
+    const p = [...(f < 7 ? art.confetti(f, W, TOP) : []), ...outlined(art.owl('cheer', OWL_X + sway, TOP - 17, f))];
     if (f < 2 || f >= 16) return p;
     const x = f < 5 ? between(f, 2, 4.5, 70, FRIEND_X) : f < 13 ? FRIEND_X + sway : between(f, 13, 15.5, FRIEND_X, 70);
     const running = f < 5 || f >= 13, up = running ? 0 : art.hop(dancing ? f + 1 : f); // together for the high five, in turns while dancing
@@ -164,13 +164,13 @@
       if (mood === 'break') p.push(...outlined(butterfly(16, 5, f)));
     }
     p.push(...leaves(asleep)); // in front, so the squirrel peeks out from behind them
-    if (mood === 'cheer') p.push(...celebration(f, holding)); // but now it comes forward
+    if (mood === 'cheer') p.push(...celebration(f)); // but now it comes forward
     return p.filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H);
   }
 
   // Size of one drawn pixel: about 3, but always whole screen pixels, so it stays sharp.
   const cell = scale => Math.round(3 * scale) / scale;
 
-  const api = { draw, cell, W, H, LOOP, parts: { outlined, wood, leaves, sign, books, squirrel, between, TOP, OWL_X } };
+  const api = { draw, cell, W, H, LOOP };
   if (typeof module !== 'undefined') module.exports = api; else root.branch = api;
 })(this);

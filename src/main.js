@@ -8,7 +8,7 @@ const format = require('./ui/format');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
 const NEAR = 24; // how close the mouse comes before the branch fades
-const CHEER_MS = 5600;
+const CHEER_MS = 5600; // the 16 frames of the celebration
 const FADE_MS = 260; // time for the owl to fade out before its window is hidden
 const session = createSession();
 let tray = null;
@@ -232,6 +232,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   // Windows only shows notifications for a name it knows. From source, that is Electron itself.
   app.setAppUserModelId(app.isPackaged ? 'io.github.owlet' : process.execPath);
+  app.disableHardwareAcceleration(); // two small pictures do not need the graphics card, and this saves about 80 MB of memory
   app.on('second-instance', () => { if (panel) openPanel(); });
   app.on('before-quit', beforeQuit);
   app.whenReady().then(() => {
@@ -248,7 +249,8 @@ if (!app.requestSingleInstanceLock()) {
     createPerch();
     listenToWindows();
     powerMonitor.on('suspend', () => { session.act('sleep', clock()); updatePerch(); });
-    screen.on('display-metrics-changed', () => {
+    // The scaling or resolution changed, or a screen was plugged in or removed.
+    for (const change of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(change, () => {
       tray.setImage(trayIcon());
       placePerch();
       if (panel.isVisible()) placePanel();
