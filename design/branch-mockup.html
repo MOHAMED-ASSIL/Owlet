@@ -27,6 +27,7 @@
   .task button[aria-pressed=true] { background: #7c5fd6; }
   :focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
   #owl { position: fixed; right: 0; top: 88px; image-rendering: pixelated; pointer-events: none; transition: opacity .2s; }
+  #scene { position: fixed; right: 24px; bottom: 62px; width: 288px; height: 136px; image-rendering: pixelated; border-radius: 8px; }
   #owl.near { opacity: .1; }
 </style>
 </head>
@@ -41,6 +42,7 @@
   <span>Page</span><button data-k="page" data-v="light">light</button><button data-k="page" data-v="dark">dark</button>
 </div>
 <canvas id="owl"></canvas>
+<canvas id="scene" width="72" height="34"></canvas>
 <script src="../src/ui/pixels.js"></script>
 <script src="../src/ui/branch.js"></script>
 <script>
@@ -54,6 +56,8 @@ function draw() {
   canvas.style.width = W * CELL + 'px'; canvas.style.height = H * CELL + 'px';
   const c = canvas.getContext('2d');
   for (const [x, y, color] of branch.draw({ mood: s.mood, time: TIMES[s.mood], rounds: s.rounds, f, holding: 'book' })) { c.fillStyle = color; c.fillRect(x, y, 1, 1); }
+  const p = document.getElementById('scene').getContext('2d');
+  for (const [x, y, color] of art.scene({ mood: s.mood, progress: s.mood === 'cheer' ? 0 : .6, rounds: s.rounds, f: Math.floor(f), holding: 'book' })) { p.fillStyle = color; p.fillRect(x, y, 1, 1); }
   document.body.classList.toggle('dark', s.page === 'dark');
   for (const b of document.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', String(s[b.dataset.k]) === b.dataset.v);
 }
@@ -68,7 +72,10 @@ document.getElementById('text').innerHTML = '<h1>The cell and its parts</h1>' + 
   'Mitochondria release energy from food. Ribosomes build proteins. The membrane surrounds everything and decides what may enter or leave.',
   'Plant cells also have a rigid wall and chloroplasts, which capture light and turn it into sugar.'].map(t => `<p>${t}</p>`).join('').repeat(2);
 draw();
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { f++; draw(); }, 350);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let half = false;
+  setInterval(() => { half = !half; if (half && s.mood !== 'asleep') return; f += s.mood === 'asleep' ? .5 : 1; if (s.mood === 'cheer' && f > 12) f = 0; draw(); }, 175);
+}
 </script>
 </body>
 </html>

@@ -1,10 +1,11 @@
 // Shows the state it receives and reports clicks. All timer rules live in session.js.
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const CHEER_FRAMES = 8;
+const CHEER_FRAMES = 12;
 let state = null;
 let frame = 0;
 let cheer = 0;
+let mood = '';
 let shownTime = '';
 let shownLog = '';
 
@@ -30,8 +31,11 @@ function letters(canvas, text, color, size) {
 
 function drawScene() {
   if (!state) return;
+  const now = format.mood(state, cheer);
+  if (now !== mood) frame = 0;
+  mood = now;
   paint($('scene'), art.scene({
-    mood: format.mood(state, cheer),
+    mood,
     progress: state.phase === 'break' ? 1 : state.progress,
     rounds: state.rounds,
     f: calm.matches ? 0 : frame,
@@ -64,8 +68,13 @@ function show(next) {
   }
   $('state').textContent = format.label(state);
   $('rounds').textContent = state.rounds + (state.rounds === 1 ? ' round' : ' rounds');
+  $('hint').textContent = format.hint(state);
   $('bar').className = state.phase === 'break' ? 'break' : '';
-  [...$('bar').children].forEach((block, i) => block.classList.toggle('on', i < Math.floor(state.progress * 25 + 1e-6)));
+  const full = Math.floor(state.progress * 25 + 1e-6), moving = state.phase === 'break' || (state.phase === 'focus' && !state.paused);
+  [...$('bar').children].forEach((block, i) => {
+    block.classList.toggle('on', i < full);
+    block.classList.toggle('now', moving && i === full);
+  });
   if (document.activeElement !== $('subject')) $('subject').value = state.subject;
   $('go').textContent = format.mainAction(state)[1];
   $('stop').disabled = state.phase === 'idle';

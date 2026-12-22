@@ -104,10 +104,11 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 - **Owlet:** a purple pixel-art owl with coral headphones. The tray version is 16x16; the panel version is 20x17 and has more detail.
 - **Tray icons:** three looks, drawn by the app at the exact size the screen needs, so there are no image files to maintain. Grey and asleep when idle or paused, purple and awake when focusing, purple and asleep on a break.
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
-- **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
-- **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
+- **Scene:** at night, Owlet studies and the moon crosses the sky once per round, with a shooting star now and then. A break brings a sunrise. When a round completes, Owlet jumps, confetti falls and a new book drops onto the pile (up to 16 are drawn; the count keeps going). While Owlet sleeps, the squirrel peeks in from the left.
+- **Controls:** time in pixel digits, a bar with one block per minute (the current one pulses), a short hint such as "12 min to the next book", subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
 - **Owlet on the branch:** the same pixel owl on a branch from the right edge, 204x144 px, on a transparent background with a dark outline. A wooden sign with the time hangs on two ropes, and up to 8 books stand on the branch.
-- **While paused:** a story of about 23 seconds that repeats. The squirrel looks around the trunk, tiptoes to the books and walks off with one. Owlet opens one eye, then both, and the squirrel freezes, brings it back and runs away. With no books yet, it looks left and right, shows a question mark and walks away, while Owlet sleeps on. It is only a drawing: the round count is not touched.
+- **While paused:** a visit of about 20 seconds, then 20 quiet seconds. The squirrel looks around the trunk, tiptoes to the books and walks off with one. Owlet opens one eye, then both, and the squirrel freezes, brings it back and runs away. Every second visit it wears a blue mask. With no books yet, it looks left and right, shows a question mark and walks away, while Owlet sleeps on. It is only a drawing: the round count is not touched.
+- **Small surprises on the branch:** a leaf falls now and then while studying, a butterfly visits during a break, and confetti falls when a round completes. While studying, movement stays small and slow.
 - **Style:** the first flat pixel version. Realistic, smooth cartoon and shaded pixel versions were tried and rejected, so do not restyle the owl without a good reason.
 - There is one Owlet in three sizes:
 
@@ -119,7 +120,7 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 
   Clicking outside returns to the last choice, minimized or hidden. Without a session, only the tray icon and panel are used.
 - **Props:** chosen by simple keyword matching on the subject. English keywords for now.
-- **Motion:** about three frames per second, only while the panel or Owlet is visible. Off if animations are disabled in Windows settings.
+- **Motion:** about three frames per second (six on the branch while paused), only while the panel or Owlet is visible. Off if animations are disabled in Windows settings.
 
 ## 8. Folder structure
 

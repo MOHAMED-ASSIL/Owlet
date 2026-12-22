@@ -75,3 +75,15 @@ test('without books the squirrel leaves disappointed and the owl sleeps on', () 
   }
   assert.ok(colors(0, 30, 0, 30, 5, 9).has('#ffc53d')); // the question mark
 });
+
+test('a new book drops in and lands with the others', () => {
+  const top = f => Math.min(...draw({ mood: 'cheer', rounds: 1, f }).filter(([x, , color]) => x >= 2 && x <= 4 && color === '#ffffff').map(([, y]) => y));
+  assert.ok(top(1) < top(3));
+  assert.equal(top(11), top(5));
+});
+
+test('the squirrel comes back in disguise', () => {
+  const blue = f => draw({ mood: 'asleep', rounds: 1, f }).some(([, , color]) => color === '#4aa8ff');
+  assert.ok(!blue(22));
+  assert.ok(blue(branch.LOOP + 22));
+});

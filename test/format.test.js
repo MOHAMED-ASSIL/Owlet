@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { clock, duration, label, mainAction, mood } = require('../src/ui/format');
+const { clock, duration, hint, label, mainAction, mood } = require('../src/ui/format');
 
 test('times are easy to read', () => {
   assert.deepEqual([0, 59, 600, 3600, 36061].map(clock), ['00:00', '00:59', '10:00', '1:00:00', '10:01:01']);
@@ -25,4 +25,14 @@ test('the main button and the mood follow the state', () => {
     assert.equal(mood(state), expected);
   }
   assert.equal(mood({ phase: 'focus' }, 3), 'cheer');
+});
+
+test('the hint fits the moment and the panel', () => {
+  const at = more => hint({ phase: 'focus', paused: false, progress: 0, rounds: 0, sessions: [], ...more });
+  assert.equal(at({}), '25 min to the next book');
+  assert.equal(at({ progress: 0.5 }), '13 min to the next book');
+  assert.equal(at({ progress: 0.999 }), 'almost there: 1 min to the next book');
+  const all = [at({}), at({ progress: 0.9 }), at({ paused: true }), at({ paused: true, rounds: 2 }), at({ phase: 'idle' }), at({ phase: 'idle', sessions: [{}] }), at({ phase: 'break' }), at({ phase: 'waiting' })];
+  assert.equal(new Set(all).size, all.length);
+  for (const text of all) assert.ok(text.length <= 36, text);
 });

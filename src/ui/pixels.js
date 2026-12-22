@@ -68,24 +68,53 @@
     return p;
   }
 
-  // --- Night scene, 72x34 ---
-  const W = 72, H = 34, GROUND = 28;
-  const STARS = [[6, 4], [14, 9], [22, 3], [31, 7], [43, 2], [52, 8], [60, 4], [67, 10], [10, 15], [57, 14], [3, 11], [48, 13]];
+  // --- The squirrel, 14x10, looking left ---
+  const SQUIRREL = ['........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..', '..coooootttt..', '..occooooott..', '..oocooooo....'];
+  const MASK = 'mkwmmm.m.ttlt.', STAND = '..oo..ooo.....', STEP = '...oo.oo......';
+  const FUR = { o: '#d9713f', t: '#a84e2c', l: '#f0a06a', c: '#fff1d6', k: '#17171c', w: '#ffffff', m: '#4aa8ff' };
+  function squirrel(x, y, { right, step, mask }) {
+    const rows = [...SQUIRREL, step ? STEP : STAND].map((row, i) => (mask && i === 3 ? MASK : row));
+    return stamp(right ? rows.map(row => [...row].reverse().join('')) : rows, x, y, FUR);
+  }
+
   const SPINES = ['#ff6b6b', '#ffc53d', '#22b8a6', '#4aa8ff', '#ff9e4f'];
-  // progress: 0..1 through the round, moves the moon. rounds: books in the pile. f: frame number.
+  // When a round is done, its new book drops in and bounces. How high it is, frame by frame.
+  const DROP = [14, 8, 3, 0, 2, 0];
+  const dropHeight = (mood, f) => (mood === 'cheer' ? DROP[Math.floor(f)] || 0 : 0);
+  // Confetti falling through an area. f: frame number since the celebration began.
+  const confetti = (f, w, h) => Array.from({ length: 22 }, (_, i) =>
+    [(i * 17 + 5 + Math.round(Math.sin(f / 2 + i))) % w, Math.floor(f * (1.6 + i % 3 * 0.5)) - (i * 7) % 14, SPINES[i % 5]]).filter(([, y]) => y >= 0 && y < h);
+
+  // --- The panel's scene, 72x34: night while studying, sunrise during a break ---
+  const W = 72, H = 34, GROUND = 28;
+  const STARS = [[6, 4], [14, 9], [22, 3], [31, 7], [43, 2], [50, 7], [10, 15], [57, 14], [3, 11], [48, 13], [66, 12], [19, 16]];
+  const NIGHT = ['#111a35', '#162447', '#1d315c', '#132346'], DAWN = ['#4a3f86', '#a35f92', '#ee9a78', '#54386f'];
+  // progress: 0..1 through the round, moves the moon. rounds: books in the pile. f: frame number, 0 when the mood began.
   function scene({ mood, progress, rounds, f, holding }) {
-    const p = [...box(0, 0, W, 10, '#111a35'), ...box(0, 10, W, 9, '#162447'), ...box(0, 19, W, 15, '#1d315c')];
-    STARS.forEach(([x, y], i) => p.push([x, y, (f + i * 3) % 14 < 2 ? '#4a5f94' : '#dfe7ff']));
-    const mx = Math.round(3 + progress * 59), my = Math.round(9 - Math.sin(progress * Math.PI) * 7);
-    p.push(...stamp(['.yyyy.', 'yyyyyy', 'yyoyyy', 'yyyyoy', 'yyyyyy', '.yyyy.'], mx, my, { y: '#ffe9a8', o: '#eacb78' }));
+    const dawn = mood === 'break', sky = dawn ? DAWN : NIGHT;
+    const p = [...box(0, 0, W, 10, sky[0]), ...box(0, 10, W, 9, sky[1]), ...box(0, 19, W, 15, sky[2])];
+    if (dawn) {
+      p.push(...stamp(['..yyyy..', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', '.yyyyyy.', '..yyyy..'], 9, Math.max(11, 20 - Math.floor(f / 3)), { y: '#ffe08a' }));
+      for (const [x, y, w] of [[2, 6, 9], [30, 4, 7], [50, 12, 10]]) p.push(...box(x + Math.floor(f / 12) % 6, y, w, 1, '#f3b9a8'), ...box(x + 2 + Math.floor(f / 12) % 6, y - 1, w - 4, 1, '#f3b9a8'));
+    } else {
+      STARS.forEach(([x, y], i) => p.push([x, y, (f + i * 3) % 14 < 2 ? '#4a5f94' : '#dfe7ff']));
+      const mx = Math.round(3 + progress * 43), my = Math.round(8 - Math.sin(progress * Math.PI) * 6); // stops before the window buttons
+      p.push(...stamp(['.yyyy.', 'yyyyyy', 'yyoyyy', 'yyyyoy', 'yyyyyy', '.yyyy.'], mx, my, { y: '#ffe9a8', o: '#eacb78' }));
+      const s = f % 80 - 40; // now and then, a shooting star
+      if (mood === 'focus' && s >= 0 && s < 5) for (let i = 0; i < 4; i++) p.push([10 + s * 4 - i, 5 + s - Math.floor(i / 2), i ? '#8fa6dc' : '#ffffff']);
+    }
     for (let x = 0; x < W; x++) {
       const top = Math.round(24 + Math.sin(x / 7) * 2 + Math.sin(x / 3.1 + 1));
-      p.push(...box(x, top, 1, H - top, '#132346'));
+      p.push(...box(x, top, 1, H - top, sky[3]));
     }
     p.push(...box(0, GROUND, W, 1, '#b07a4e'), ...box(0, GROUND + 1, W, 3, '#8a5a38'), ...box(0, GROUND + 4, W, 2, '#5f3c27'));
     [[4, 30, 9], [25, 31, 7], [41, 30, 12], [60, 31, 6]].forEach(([x, y, w]) => p.push(...box(x, y, w, 1, '#6f472d')));
-    for (let i = 0; i < Math.min(rounds, 16); i++) {
-      const left = i >= 8, n = i % 8, x = (left ? 7 : 51) + [0, 1, 0, 2, 1][i % 5], y = GROUND - 2 - n * 2;
+    if (mood === 'cheer') p.push(...confetti(f, W, GROUND));
+    const t = f % 90; // while the owl sleeps, the squirrel peeks in, unless books are in the way
+    if (mood === 'asleep' && rounds <= 8 && t >= 14 && t < 36) p.push(...squirrel(t < 18 ? -14 + (t - 14) * 3 : t < 31 ? -2 : -2 - (t - 30) * 3, GROUND - 10, { right: true, step: (t < 18 || t > 30) && f % 2 }));
+    const count = Math.min(rounds, 16);
+    for (let i = 0; i < count; i++) {
+      const left = i >= 8, n = i % 8, x = (left ? 7 : 51) + [0, 1, 0, 2, 1][i % 5], y = GROUND - 2 - n * 2 - (i === rounds - 1 ? dropHeight(mood, f) : 0);
       p.push(...box(x, y, 12, 2, SPINES[i % 5]), ...box(x + 10, y, 2, 1, '#fff1d6'), ...box(x + 2, y, 1, 2, '#ffffff'));
     }
     p.push(...owl(mood, 26, GROUND - 17, f, holding));
@@ -104,6 +133,6 @@
     return { pixels: p, w: x - 1, h: 5 };
   }
 
-  const api = { box, stamp, owl, SPINES, propFor, icon, scene, text, SCENE_W: W, SCENE_H: H };
+  const api = { box, stamp, owl, squirrel, confetti, dropHeight, SPINES, propFor, icon, scene, text, SCENE_W: W, SCENE_H: H };
   if (typeof module !== 'undefined') module.exports = api; else root.art = api;
 })(this);

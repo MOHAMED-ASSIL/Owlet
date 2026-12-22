@@ -11,11 +11,16 @@ main { padding: 12px 14px 14px; }
 .state { color: #cdbcff; text-align: right; line-height: 1.35; }
 .state small { display: block; font-size: 12px; color: #a2a7c0; }
 
-#bar { display: flex; gap: 2px; margin: 12px 0; }
+#bar { display: flex; gap: 2px; margin: 12px 0 6px; }
+#hint { margin: 0 0 8px; font-size: 12px; color: #a2a7c0; white-space: nowrap; }
 #bar i { flex: 1; height: 8px; background: #2a2e45; }
 #bar i:nth-child(5n):not(:last-child) { margin-right: 4px; }
 #bar i.on { background: #a78bfa; }
 #bar.break i.on { background: #4aa8ff; }
+#bar i.now { background: #6a57a8; animation: beat 2s steps(2, jump-none) infinite; } /* the minute you are in */
+#bar.break i.now { background: #2f6aa6; }
+@keyframes beat { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { #bar i.now { animation: none; } }
 
 .subject { display: flex; gap: 8px; color: #a78bfa; }
 .subject input { flex: 1; min-width: 0; border: 0; background: none; padding: 2px 0; color: #fff1d6; }
@@ -26,6 +31,7 @@ main { padding: 12px 14px 14px; }
 .keys button { flex: 1; border: 0; padding: 7px; font-weight: 700; background: #2a2e45;
   clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); }
 .keys button:hover:enabled { filter: brightness(1.12); }
+.keys button:active:enabled { transform: translateY(2px); }
 .keys button:focus-visible { outline-offset: -4px; }
 .keys button:disabled { color: #767b96; cursor: default; }
 .keys #go { flex: 2; background: #a78bfa; color: #17171c; }

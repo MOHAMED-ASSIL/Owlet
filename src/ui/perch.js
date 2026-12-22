@@ -1,7 +1,7 @@
 // The small owl on its branch. It only shows the state: it has no controls and sends nothing back.
 const body = document.body;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const CHEER_FRAMES = 8;
+const CHEER_FRAMES = 12;
 let state = null;
 let frame = 0;
 let cheer = 0;
@@ -44,9 +44,12 @@ function fitToScreen() {
 addEventListener('resize', fitToScreen);
 fitToScreen();
 
+// About three pictures per second. While the owl sleeps there are twice as many, so the squirrel moves smoothly.
+let half = false;
 setInterval(() => {
-  if (!state || !state.perched) return;
-  frame++;
+  half = !half;
+  if (!state || !state.perched || (half && mood !== 'asleep')) return;
+  frame += mood === 'asleep' ? 0.5 : 1;
   if (cheer) cheer--;
   draw();
-}, 350);
+}, 175);
