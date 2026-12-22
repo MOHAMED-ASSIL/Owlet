@@ -57,4 +57,4 @@ function iconBitmap(pixels, size) {
   return out;
 }
 
-module.exports = { panelPosition, perchPosition, iconBitmap };
+module.exports = { taskbarHides, panelPosition, perchPosition, iconBitmap };

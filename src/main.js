@@ -1,6 +1,6 @@
 const path = require('node:path');
 const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require('electron');
-const { panelPosition, perchPosition, iconBitmap } = require('./platform');
+const { taskbarHides, panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
 const format = require('./ui/format');
@@ -75,11 +75,13 @@ function createPerch() {
 
 // Gives the window the outline of the owl, so clicks beside it reach the window behind.
 function shapePerch(rounds) {
-  const cell = art.perchCell(screen.getPrimaryDisplay().scaleFactor);
-  const key = `${Math.min(rounds, 8)} ${tools} ${cell}`;
+  const display = screen.getPrimaryDisplay();
+  const cell = art.perchCell(display.scaleFactor);
+  const shelf = taskbarHides(display);
+  const key = `${Math.min(rounds, 8)} ${tools} ${shelf} ${cell}`;
   if (key === shaped) return;
   shaped = key;
-  perch.setShape(art.perchShape(rounds, tools, cell));
+  perch.setShape(art.perchShape({ rounds, tools, shelf }, cell));
 }
 
 function placePanel() {
@@ -140,7 +142,7 @@ function updatePerch() {
 // Tells the windows and the tray icon about the current state, but only when something visible changed.
 function publish() {
   if (!panel || !perch) return;
-  const now = { ...state(), perched };
+  const now = { ...state(), perched, shelf: taskbarHides(screen.getPrimaryDisplay()) };
   const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
   if (text === sent) return;
   sent = text;

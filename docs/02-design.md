@@ -104,8 +104,8 @@ The first mockup (in the Git history) has been replaced by the app itself.
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
 - **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Owlet on the taskbar:** the same pixel owl on a wooden shelf, with a framed wooden time sign and up to 8 books, on a transparent background with a dark outline.
-- **Pixel style:** light comes from the top left, so every color has a lighter and a darker tone. Wood has a bright edge, grain and knots. Realistic and smooth cartoon versions were tried and rejected.
+- **Owlet on the taskbar:** the same pixel owl with a wooden time sign and up to 8 books, on a transparent background with a dark outline.
+- **Style:** the first flat pixel version. Realistic, smooth cartoon and shaded pixel versions were tried and rejected, so do not restyle the owl without a good reason.
 - There is one Owlet in three sizes:
 
   | Size | What you see | How to get there |

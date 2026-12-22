@@ -2,8 +2,7 @@
 const $ = id => document.getElementById(id);
 const body = document.body;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const PLAY = 'M2 1h1v1h1v1h1v2h-1v1h-1v1h-1z';
-const ICONS = { pause: 'M1 1h2v6h-2zM5 1h2v6h-2z', skipBreak: 'M1 1h1v1h1v1h1v2h-1v1h-1v1h-1zM5 1h2v6h-2z', start: PLAY, resume: PLAY };
+const ICONS = { pause: 'M5.5 4v8M10.5 4v8', skipBreak: 'M4 4l6 4-6 4zM12.5 4v8', start: 'M5 3.5l7 4.5-7 4.5z', resume: 'M5 3.5l7 4.5-7 4.5z' };
 const CHEER_FRAMES = 8;
 let state = null;
 let frame = 0;
@@ -19,6 +18,7 @@ function draw() {
     rounds: state.rounds,
     f: calm.matches ? 0 : frame,
     holding: art.propFor(state.subject),
+    shelf: state.shelf,
   });
   for (const [x, y, color] of pixels) {
     c.fillStyle = color;
@@ -30,6 +30,7 @@ owlet.onState(next => {
   if (state && next.rounds > state.rounds) cheer = CHEER_FRAMES;
   state = next;
   body.classList.toggle('out', state.perched);
+  body.classList.toggle('shelf', state.shelf);
   const [action, label] = format.mainAction(state);
   if ($('go').title !== label) {
     $('go').title = label;

@@ -1,21 +1,19 @@
 /* --cell is the size of one drawn pixel, set by perch.js to match the screen exactly. */
 * { box-sizing: border-box; }
 body { --cell: 3px; margin: 0; height: 100vh; overflow: hidden; background: transparent; user-select: none; }
-button { border: 0; padding: 0; background: none; cursor: pointer; }
-canvas { position: absolute; left: 0; top: 0; width: calc(78 * var(--cell)); height: calc(44 * var(--cell)); image-rendering: pixelated;
+canvas { position: absolute; left: 0; bottom: 0; width: calc(78 * var(--cell)); height: calc(42 * var(--cell)); image-rendering: pixelated;
   opacity: 0; transform: translateY(12px); transition: opacity .2s, transform .25s ease-out; }
 .out canvas { opacity: 1; transform: none; }
-
-#grab { position: absolute; inset: 0; width: 100%; }
-#grab:focus { outline: none; }
-
-/* The buttons float right above the owl. */
-#tools { position: absolute; left: calc(36 * var(--cell)); top: calc(20 * var(--cell) - 42px); width: 110px; height: 40px; padding: 4px; display: flex; gap: 3px; background: #1f1430; opacity: 0; visibility: hidden;
-  clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px); }
-.over #tools { opacity: 1; visibility: visible; }
-#tools button { flex: 1; display: grid; place-items: center; background: #3a2b57; color: #fff1d6; }
-#tools button:hover { background: #8465e0; }
-#tools button:active { background: #a78bfa; }
-#tools svg { width: 16px; height: 16px; fill: currentColor; shape-rendering: crispEdges; }
-
 @media (prefers-reduced-motion: reduce) { canvas { transition: none; } }
+button { border: 0; background: none; color: #fff1d6; cursor: pointer; }
+
+#mini { position: absolute; left: calc(6 * var(--cell)); bottom: 0; width: calc(53 * var(--cell)); height: calc(20 * var(--cell)); }
+body.shelf #mini { bottom: calc(4 * var(--cell)); }
+#grab { position: fixed; inset: 0; width: 100%; }
+#grab:focus { outline: none; }
+.tools { position: absolute; right: 0; bottom: 100%; padding-bottom: 8px; opacity: 0; visibility: hidden; }
+.over .tools { opacity: 1; visibility: visible; }
+.tools > div { display: flex; gap: 2px; padding: 4px; background: #12141f; border: 1px solid #3a3f5c; border-radius: 8px; }
+.tools button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 4px; }
+.tools button:hover { background: #ffffff24; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
