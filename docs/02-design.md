@@ -49,7 +49,8 @@ Main process                              Renderers (one per window)
 | `panel.html/.css/.js` | The panel (Owlet opened). |
 | `perch.html/.css/.js` | Owlet on the taskbar (Owlet minimized), with its hover buttons. |
 | `format.js` | How a state is put into words and moods. Shared by the tray and both windows. |
-| `pixels.js` | All drawings: tray icon, owl, scene, props, sign and digits. Shared by both windows. |
+| `perch-art.js` | The realistic owl, sign, shelf and books, and the outline of their window. |
+| `pixels.js` | The pixel drawings: tray icon, panel scene and digits. |
 
 ## 4. Data model (in memory only)
 
@@ -92,7 +93,7 @@ Pause and Resume work during focus. A break can only be skipped.
 - Window to main, timer: `act(name, value)` with `start`, `pause`, `resume`, `stop`, `skipBreak`, `setMode`, `setSubject`. Unknown names are ignored.
 - Window to main, view: `view(name)` with `open`, `minimize`, `hide`
 - Panel to main: `setHeight(pixels)`, because the session list makes the panel taller
-- Taskbar owl to main: `setClickable(yes)`, `grab()`, `drag(distance)`
+- Taskbar owl to main: `showTools(yes)`, `grab()`, `drag(distance)`
 - Main to windows: `onState(state)`, on every change and once per second while visible
 
 ## 7. Look
@@ -104,7 +105,7 @@ Open `design/mockup.html` in a browser and click the owl next to the clock.
 - **Panel:** 288 px wide, opening just above the clock. A small night scene on top, controls below.
 - **Scene:** Owlet studies while you focus, sleeps when paused, drinks from a mug on breaks and jumps when a round completes. The moon crosses the sky once per round. Each round adds a book to the pile (up to 16 are drawn; the count keeps going).
 - **Controls:** time in pixel digits, a bar with one block per minute, subject line, main and stop buttons, mode switch. Minimize and Hide in tray are at the top right. The session list appears once a session is finished.
-- **Owlet on the taskbar:** the same owl with a wooden time sign and up to 8 books, on a transparent background with a dark outline. There is one Owlet in three sizes:
+- **Owlet on the taskbar:** a realistic owl with feathers and headphones on a wooden shelf, a carved wooden sign with the time, and up to 8 books. Painted as SVG in `perch-art.js`, with generated wood grain. There is one Owlet in three sizes:
 
   | Size | What you see | How to get there |
   |---|---|---|
@@ -124,7 +125,7 @@ owlet/
   docs/         requirements, design, plan
   design/       mockup (uses the drawings in src/ui)
   src/          main.js  preload.js  session.js  platform.js
-  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  pixels.js  format.js
+  src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  perch-art.js  pixels.js  format.js
   assets/       app icon for the installer
   test/         session.test.js  pixels.test.js  platform.test.js
   LICENSE       .github/workflows/  (tests and release builds)
@@ -141,8 +142,8 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 ## 10. Other decisions
 
-- **Owlet on the taskbar is a second window:** transparent, frameless, always on top and never focused. Mouse clicks pass through it except on the owl, the sign and the hover buttons. It gets the same state from the main process as the panel, so there is still only one timer.
-- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side or top, Owlet sits on the bottom edge of the screen. If the taskbar hides itself, Owlet sits on a small wooden shelf just above the place where it slides in, because the taskbar would otherwise cover it and catch its clicks. Owlet returns to its corner when the app restarts, because nothing is saved.
+- **Owlet on the taskbar is a second window:** transparent, frameless, always on top and never focused. The window is cut to the outline of the owl, sign, shelf and books, so clicks beside them reach the window behind. An earlier version ignored the mouse until Windows reported it over the owl; that was fragile and lost clicks. It gets the same state from the main process as the panel, so there is still only one timer.
+- **Position:** the bottom right corner of the main screen's free area. This works with any scaling and taskbar position: if the taskbar is at the side or top, Owlet sits on the bottom edge of the screen. If the taskbar hides itself, the shelf is placed just above the spot where it slides in, because the taskbar would otherwise cover it and catch its clicks. Owlet returns to its corner when the app restarts, because nothing is saved.
 - **Only one copy runs.** Starting the app again opens the existing panel.
 - **Installer instead of a portable file:** Windows notifications work reliably only with a Start menu shortcut, which the installer creates.
 - **Subject** can be edited until the session is stopped.

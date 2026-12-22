@@ -1,12 +1,13 @@
 const path = require('node:path');
 const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require('electron');
-const { taskbarHides, panelPosition, perchPosition, iconBitmap } = require('./platform');
+const { panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
 const art = require('./ui/pixels');
 const format = require('./ui/format');
+const perchArt = require('./ui/perch-art');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
-const SINK_MS = 600; // time for the owl to sink back before its window is hidden
+const FADE_MS = 260; // time for the owl to fade out before its window is hidden
 const session = createSession();
 let tray = null;
 let panel = null;
@@ -21,6 +22,8 @@ let perched = false;
 let hideTimer = null;
 let perchOffset = 0; // how far the owl was dragged from its corner
 let grabbedAt = 0;
+let tools = false; // the buttons above the owl are showing
+let shaped = '';
 
 const state = () => session.state(performance.now());
 
@@ -68,8 +71,15 @@ function createPanel() {
 function createPerch() {
   perch = createWindow('perch.html', { transparent: true, backgroundColor: '#00000000', hasShadow: false, focusable: false }, { backgroundThrottling: false });
   perch.setAlwaysOnTop(true, 'screen-saver'); // the highest level, to stay above maximized windows
-  perch.setIgnoreMouseEvents(true, { forward: true });
   placePerch();
+}
+
+// Gives the window the outline of the owl, so clicks beside it reach the window behind.
+function shapePerch(rounds) {
+  const key = `${Math.min(rounds, 8)} ${tools}`;
+  if (key === shaped) return;
+  shaped = key;
+  perch.setShape(perchArt.shape(rounds, tools));
 }
 
 function placePanel() {
@@ -83,8 +93,7 @@ function placePanel() {
 
 function placePerch() {
   const display = screen.getPrimaryDisplay();
-  const cell = art.perchCell(display.scaleFactor);
-  const size = { width: Math.ceil(art.PERCH_W * cell), height: Math.ceil(art.PERCH_H * cell) };
+  const size = { width: perchArt.W, height: perchArt.H };
   const { x, y, offset } = perchPosition(display, size, perchOffset);
   perchOffset = offset;
   perch.setBounds({ x, y, ...size });
@@ -120,8 +129,8 @@ function updatePerch() {
       placePerch();
       perch.showInactive();
     } else {
-      perch.setIgnoreMouseEvents(true, { forward: true });
-      hideTimer = setTimeout(() => perch.hide(), SINK_MS);
+      tools = false;
+      hideTimer = setTimeout(() => perch.hide(), FADE_MS);
     }
   }
   publish();
@@ -130,10 +139,11 @@ function updatePerch() {
 // Tells the windows and the tray icon about the current state, but only when something visible changed.
 function publish() {
   if (!panel || !perch) return;
-  const now = { ...state(), perched, shelf: taskbarHides(screen.getPrimaryDisplay()) };
+  const now = { ...state(), perched };
   const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
   if (text === sent) return;
   sent = text;
+  shapePerch(now.rounds);
   for (const window of [panel, perch]) window.webContents.send('state', now);
   tray.setToolTip(now.phase === 'idle' ? 'Owlet' : `Owlet: ${format.label(now)}, ${format.clock(now.seconds)}`);
   const nextLook = { focus: 'awake', break: 'break', asleep: 'asleep' }[format.mood(now)];
@@ -171,7 +181,7 @@ function listenToWindows() {
     PANEL.height = Math.min(Math.ceil(height), 600);
     placePanel();
   });
-  on('clickable', [perch], (fromPerch, yes) => perch.setIgnoreMouseEvents(!(yes === true && perched), { forward: true }));
+  on('tools', [perch], (fromPerch, yes) => { tools = yes === true && perched; shapePerch(state().rounds); });
   on('grab', [perch], () => { grabbedAt = perchOffset; });
   on('drag', [perch], (fromPerch, distance) => {
     if (!Number.isFinite(distance)) return;
