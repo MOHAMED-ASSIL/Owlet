@@ -10,7 +10,7 @@ canvas { position: absolute; left: 0; top: 0; width: calc(78 * var(--cell)); hei
 #grab:focus { outline: none; }
 
 /* The buttons float right above the owl. */
-#tools { position: absolute; left: calc(46 * var(--cell) - 55px); top: calc(20 * var(--cell) - 42px); width: 110px; height: 40px; padding: 4px; display: flex; gap: 3px; background: #1f1430; opacity: 0; visibility: hidden;
+#tools { position: absolute; left: calc(36 * var(--cell)); top: calc(20 * var(--cell) - 42px); width: 110px; height: 40px; padding: 4px; display: flex; gap: 3px; background: #1f1430; opacity: 0; visibility: hidden;
   clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px); }
 .over #tools { opacity: 1; visibility: visible; }
 #tools button { flex: 1; display: grid; place-items: center; background: #3a2b57; color: #fff1d6; }

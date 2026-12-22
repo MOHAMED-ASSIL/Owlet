@@ -178,7 +178,7 @@
     if (high) parts.push([60, g - high - 1, 15, high + 1]);
     if (rounds < 5) parts.push([56, g - 24, 11, 24]); // the z's and the steam
     const rects = parts.map(([x, y, w, h]) => ({ x: Math.floor(x * cell), y: Math.max(0, Math.floor(y * cell)), width: Math.ceil(w * cell) + 1, height: Math.ceil(h * cell) + 1 }));
-    if (tools) rects.push({ x: Math.floor(46 * cell) - 57, y: 0, width: 114, height: Math.ceil((g - 17) * cell) });
+    if (tools) rects.push({ x: Math.floor(36 * cell) - 1, y: 0, width: 113, height: Math.ceil((g - 17) * cell) });
     return rects;
   }
 
