@@ -38,6 +38,7 @@
 <div class="page"><article id="text"></article></div>
 <div class="task">
   <span>Owl</span><button data-k="mood" data-v="focus">studying</button><button data-k="mood" data-v="asleep">paused</button><button data-k="mood" data-v="break">break</button><button data-k="mood" data-v="cheer">round done</button>
+  <span>Round done idea</span><button data-k="idea" data-v="dance">1 dance</button><button data-k="idea" data-v="delivery">2 delivery</button><button data-k="idea" data-v="photo">3 photo</button><button data-k="idea" data-v="blossom">4 blossom</button>
   <span>Rounds</span><button data-k="rounds" data-v="0">0</button><button data-k="rounds" data-v="3">3</button><button data-k="rounds" data-v="8">8</button>
   <span>Page</span><button data-k="page" data-v="light">light</button><button data-k="page" data-v="dark">dark</button>
 </div>
@@ -45,23 +46,25 @@
 <canvas id="scene" width="72" height="34"></canvas>
 <script src="../src/ui/pixels.js"></script>
 <script src="../src/ui/branch.js"></script>
+<script src="round-ideas.js"></script>
 <script>
 const { W, H } = branch, CELL = 3; // the drawing is the app's own, so this page always shows the real thing
 const TIMES = { focus: '24:31', asleep: '24:31', break: '04:12', cheer: '25:00' };
-const s = { mood: 'focus', rounds: 3, page: 'light' };
+const s = { mood: 'cheer', idea: 'dance', rounds: 3, page: 'light' };
 let f = 0;
 const canvas = document.getElementById('owl');
 function draw() {
   canvas.width = W; canvas.height = H;
   canvas.style.width = W * CELL + 'px'; canvas.style.height = H * CELL + 'px';
   const c = canvas.getContext('2d');
-  for (const [x, y, color] of branch.draw({ mood: s.mood, time: TIMES[s.mood], rounds: s.rounds, f, holding: 'book' })) { c.fillStyle = color; c.fillRect(x, y, 1, 1); }
+  for (const [x, y, color] of s.mood === 'cheer' && s.idea !== 'dance' ? ideas.draw(s.idea, { time: TIMES.cheer, rounds: Math.max(1, s.rounds), f })
+    : branch.draw({ mood: s.mood, time: TIMES[s.mood], rounds: s.rounds, f, holding: 'book' })) { c.fillStyle = color; c.fillRect(x, y, 1, 1); }
   const p = document.getElementById('scene').getContext('2d');
   for (const [x, y, color] of art.scene({ mood: s.mood, progress: s.mood === 'cheer' ? 0 : .6, rounds: s.rounds, f, holding: 'book' })) { p.fillStyle = color; p.fillRect(x, y, 1, 1); }
   document.body.classList.toggle('dark', s.page === 'dark');
   for (const b of document.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', String(s[b.dataset.k]) === b.dataset.v);
 }
-for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { s[b.dataset.k] = b.dataset.k === 'rounds' ? +b.dataset.v : b.dataset.v; if (b.dataset.k !== 'page') f = 0; draw(); };
+for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { s[b.dataset.k] = b.dataset.k === 'rounds' ? +b.dataset.v : b.dataset.v; if (b.dataset.k === 'idea') s.mood = 'cheer'; if (b.dataset.k !== 'page') f = 0; draw(); };
 addEventListener('pointermove', e => {
   const r = canvas.getBoundingClientRect(), m = 24;
   canvas.classList.toggle('near', e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m);
@@ -74,7 +77,7 @@ document.getElementById('text').innerHTML = '<h1>The cell and its parts</h1>' + 
 draw();
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let half = false;
-  setInterval(() => { half = !half; const lively = s.mood === 'asleep' || s.mood === 'cheer'; if (half && !lively) return; f += lively ? .5 : 1; if (s.mood === 'cheer' && f >= 16) f = 0; draw(); }, 175);
+  setInterval(() => { half = !half; const lively = s.mood === 'asleep' || s.mood === 'cheer'; if (half && !lively) return; f += lively ? .5 : 1; if (s.mood === 'cheer' && f >= (s.idea === 'dance' ? 16 : ideas.LENGTH)) f = 0; draw(); }, 175);
 }
 </script>
 </body>

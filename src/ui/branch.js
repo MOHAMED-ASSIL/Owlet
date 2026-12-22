@@ -171,6 +171,6 @@
   // Size of one drawn pixel: about 3, but always whole screen pixels, so it stays sharp.
   const cell = scale => Math.round(3 * scale) / scale;
 
-  const api = { draw, cell, W, H, LOOP };
+  const api = { draw, cell, W, H, LOOP, parts: { outlined, wood, leaves, sign, books, squirrel, between, TOP, OWL_X } };
   if (typeof module !== 'undefined') module.exports = api; else root.branch = api;
 })(this);
