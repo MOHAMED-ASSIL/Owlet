@@ -24,9 +24,9 @@
     return outlined(p);
   }
 
-  function leaves() {
+  function leaves(asleep) {
     const colors = { a: '#7ed07f', b: '#3f9a5a' }, up = ['..ab', 'aabb', 'aab.'], down = ['ab..', 'aabb', '.abb'];
-    return outlined([...stamp(up, 60, TOP - 6, colors), ...stamp(up, 63, TOP - 10, colors), ...stamp(down, 59, TOP + 4, colors)]);
+    return outlined([...stamp(up, 60, TOP - 6, colors), ...stamp(up, 63, TOP - 10, colors), ...(asleep ? [] : stamp(down, 59, TOP + 4, colors))]);
   }
 
   // The time, on a wooden sign that swings gently on two ropes.
@@ -48,15 +48,71 @@
     return outlined(p);
   }
 
+  // --- Paused: the owl sleeps in a hammock, and a squirrel tries to steal a book. It never gets away with it. ---
+  const SQUIRREL = ['........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..', '..coooootttt..', '..occooooott..', '..oocooooo....'];
+  const STAND = '..oo..ooo.....', STEP = '...oo.oo......';
+  const FUR = { o: '#d9713f', t: '#a84e2c', l: '#f0a06a', c: '#fff1d6', k: LINE };
+  const Z = ['ssss', '..s.', '.s..', 'ssss'];
+  const LOOP = 66; // frames in the story, about 23 seconds
+  const between = (t, t0, t1, a, b) => Math.round(a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
+
+  // Where the squirrel is at moment t of the story, or null when it is away.
+  function thief(t, count) {
+    const shelf = 3 + count * 4, caught = Math.round((shelf + 62) / 2); // caught halfway to the trunk
+    const at = (x, more) => ({ x, right: false, walking: false, book: false, spotted: false, ...more, ...(count ? {} : { book: false }) });
+    if (t < 5) return null;
+    if (t < 10) return at(between(t, 5, 7, 68, 60)); // looks around the trunk
+    if (t < 20) return at(between(t, 10, 20, 60, shelf), { walking: true }); // tiptoes to the books
+    if (t < 25) return at(shelf);
+    if (t < 32) return at(between(t, 25, 32, shelf, caught), { right: true, walking: true, book: true }); // walks off with one
+    if (t < 41) return at(caught, { right: t < 36, book: true, spotted: true }); // caught: does not move
+    if (t < 48) return at(between(t, 41, 48, caught, shelf), { walking: true, book: true }); // brings it back
+    if (t < 52) return at(shelf);
+    if (t < 60) return at(between(t, 52, 60, shelf, 70), { right: true, walking: true }); // runs away
+    return null;
+  }
+
+  function squirrel({ x, right, walking, book, spotted }, count, f) {
+    const rows = [...SQUIRREL, walking && f % 2 ? STEP : STAND];
+    const p = stamp(right ? rows.map(row => [...row].reverse().join('')) : rows, x, TOP - 10, FUR);
+    if (book) {
+      const bx = right ? x + 12 : x - 6;
+      p.push(...box(bx, TOP - 6, 8, 2, art.SPINES[(count - 1) % 5]), ...box(bx + 6, TOP - 6, 2, 1, '#fff1d6'), ...box(bx + 2, TOP - 6, 1, 2, '#ffffff'));
+    }
+    return [...outlined(p), ...(spotted ? outlined(stamp(['r', 'r', 'r', '.', 'r'], x + (right ? 11 : 2), TOP - 17, { r: '#ff6b6b' })) : [])];
+  }
+
+  function hammock(swing) {
+    const cloth = [], x0 = 33, x1 = 57;
+    for (let x = x0; x <= x1; x++) {
+      const sag = Math.sin((x - x0) / (x1 - x0) * Math.PI), top = Math.round(TOP + 13 + sag * 2), end = Math.round(TOP + 14 + sag * 9);
+      for (let y = top; y <= end; y++) cloth.push([x + swing, y, y === top ? '#ffd98a' : x % 6 < 2 ? '#ff6b6b' : '#22b8a6']);
+    }
+    const ropes = [x0, x1].flatMap(x => [...box(x, TOP + 3, 1, 5, ROPE), ...box(x + swing, TOP + 8, 1, 5, ROPE)]);
+    const sleeper = art.owl('asleep', OWL_X, TOP + 4, 0).filter(([x]) => x < OWL_X + 20); // without its own z's
+    return [...outlined(ropes), ...outlined(sleeper).map(([x, y, color]) => [x + swing, y, color]), ...outlined(cloth)];
+  }
+
+  function pause(f, rounds) {
+    const t = f % LOOP, count = Math.min(rounds, 8), swing = SWING[Math.floor(f / 2) % SWING.length], visitor = thief(t, count);
+    const p = [...books(count - (visitor && visitor.book ? 1 : 0)), ...hammock(swing)];
+    if (t >= 31 && t < 50) { // one eye opens, then both
+      for (const x of t < 34 ? [46] : [40, 46]) p.push(...box(x + swing, TOP + 9, 4, 4, '#fff1d6'), ...box(x + swing + (t < 41 ? 1 : 0), TOP + 9, 2, 2, LINE));
+    } else for (const [x, y] of [[60, TOP + 8], [63, TOP + 14]]) p.push(...outlined(stamp(Z, x, y - (f % 4 > 1 ? 1 : 0), { s: '#dfe7ff' })));
+    return visitor ? [...p, ...squirrel(visitor, count, f)] : p;
+  }
+
+  // f: frame number. While paused it should start at 0, because that is where the story begins.
   function draw({ mood, time, rounds, f, holding }) {
-    const swing = mood === 'asleep' ? 0 : SWING[Math.floor(f / 2) % SWING.length];
-    return [...sign(time, swing), ...wood(), ...leaves(), ...books(rounds), ...outlined(art.owl(mood, OWL_X, TOP - 17, f, holding))]
+    const asleep = mood === 'asleep', swing = asleep ? 0 : SWING[Math.floor(f / 2) % SWING.length];
+    return [...sign(time, swing), ...wood(), ...leaves(asleep),
+      ...(asleep ? pause(f, rounds) : [...books(rounds), ...outlined(art.owl(mood, OWL_X, TOP - 17, f, holding))])]
       .filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H);
   }
 
   // Size of one drawn pixel: about 3, but always whole screen pixels, so it stays sharp.
   const cell = scale => Math.round(3 * scale) / scale;
 
-  const api = { draw, cell, W, H };
+  const api = { draw, cell, W, H, LOOP };
   if (typeof module !== 'undefined') module.exports = api; else root.branch = api;
 })(this);

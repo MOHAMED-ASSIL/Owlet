@@ -8,6 +8,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
+    "fast": "electron . --fast",
     "test": "node --test"
   },
   "devDependencies": {

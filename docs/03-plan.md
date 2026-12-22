@@ -46,8 +46,8 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 - [x] **Step 1, clean up:** remove the hover buttons, dragging, window shape, shelf and taskbar positions, with their tests
 - [x] **Step 2, place:** show the branch at the right edge, with every click passing through
 - [x] **Step 3, draw:** branch, leaves, sign, books and the owl in each state, with tests
-- [ ] **Step 4, fade:** almost invisible when the mouse comes near
-- [ ] **Step 5, pause:** hammock and squirrel, with tests that the round count never changes
+- [x] **Step 4, fade:** almost invisible when the mouse comes near
+- [x] **Step 5, pause:** hammock and squirrel, with tests that the round count never changes
 - [x] Test at 100%, 125%, 150% and 200% scaling (at 175% the window can end 1 unit past the edge, which is not visible on one screen)
 - [ ] Test above a maximized and a full-screen PDF, a text editor and a video
 

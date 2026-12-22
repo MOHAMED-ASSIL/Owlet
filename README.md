@@ -18,6 +18,8 @@ If there is no **^** arrow, open Windows **Settings > Personalization > Taskbar 
 - **Click** the owl to open or close the panel.
 - **Right-click** it for Open and Quit.
 
+To try it out quickly, `npm run fast` makes time run 25 times faster, so a 25 minute round takes one minute.
+
 ## Test
 
 ```

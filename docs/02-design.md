@@ -99,7 +99,7 @@ Pause and Resume work during focus. A break can only be skipped.
 
 ## 7. Look
 
-The branch is designed in `design/branch-mockup.html`: open it in a browser to try every state.
+The branch is designed in `design/branch-mockup.html`: open it in a browser to try every state. It uses the app's own drawings, so the two cannot differ.
 
 - **Owlet:** a purple pixel-art owl with coral headphones. The tray version is 16x16; the panel version is 20x17 and has more detail.
 - **Tray icons:** three looks, drawn by the app at the exact size the screen needs, so there are no image files to maintain. Grey and asleep when idle or paused, purple and awake when focusing, purple and asleep on a break.

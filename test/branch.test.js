@@ -44,3 +44,22 @@ test('one drawn pixel is always a whole number of screen pixels', () => {
     assert.ok(Math.abs(pixels - Math.round(pixels)) < 1e-9);
   }
 });
+
+test('while paused, every round is still there: on the branch or with the squirrel', () => {
+  const spine = /^#(ff6b6b|ffc53d|22b8a6|4aa8ff|ff9e4f)$/;
+  for (let rounds = 0; rounds <= 8; rounds++) {
+    const standing = f => { // the lowest row of the books, where nothing else is drawn in their colors
+      const p = picture(draw({ mood: 'asleep', rounds, f }));
+      return Array.from({ length: 8 }, (_, i) => p.get((3 + i * 4) + ',21')).filter(color => spine.test(color)).length;
+    };
+    assert.equal(standing(0), rounds);
+    assert.equal(standing(branch.LOOP - 1), rounds); // brought back in the end
+    assert.equal(standing(34), Math.max(0, rounds - 1)); // the squirrel is carrying one
+  }
+});
+
+test('the story of a pause repeats without a jump', () => {
+  for (const time of ['24:31', '10:00:00']) assert.ok(draw({ mood: 'asleep', time, rounds: 3, f: branch.LOOP * 4 }).length);
+  const still = f => JSON.stringify([...picture(draw({ mood: 'asleep', rounds: 3, f }))]);
+  assert.equal(still(branch.LOOP * 8), still(0));
+});

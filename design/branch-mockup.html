@@ -42,108 +42,18 @@
 </div>
 <canvas id="owl"></canvas>
 <script src="../src/ui/pixels.js"></script>
+<script src="../src/ui/branch.js"></script>
 <script>
-const W = 68, H = 48, B = 22, CELL = 3; // B: the row where the branch starts
-const LINE = '#17171c', WOOD = ['#b07a4e', '#8a5a38', '#5f3c27'], LEAF = ['#7ed07f', '#3f9a5a'];
+const { W, H } = branch, CELL = 3; // the drawing is the app's own, so this page always shows the real thing
 const TIMES = { focus: '24:31', asleep: '24:31', break: '04:12', cheer: '25:00' };
 const s = { mood: 'focus', rounds: 3, page: 'light' };
-const box = (x, y, w, h, c) => Array.from({ length: w * h }, (_, i) => [x + i % w, y + Math.floor(i / w), c]);
-const stamp = (rows, x, y, colors) => rows.flatMap((r, j) => [...r].flatMap((ch, i) => colors[ch] ? [[x + i, y + j, colors[ch]]] : []));
-const leaf = (x, y, flip) => stamp(flip ? ['ab..', 'aabb', '.abb'] : ['..ab', 'aabb', 'aab.'], x, y, { a: LEAF[0], b: LEAF[1] });
-
-function outlined(p) {
-  const used = new Set(p.map(([x, y]) => x + ',' + y)), edge = [];
-  for (const [x, y] of p) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
-    if (!used.has((x + dx) + ',' + (y + dy))) edge.push([x + dx, y + dy, LINE]);
-  return [...edge, ...p];
-}
-
-// The owl, exactly as the app draws it, moved to the branch.
-const plain = (mood, f) => outlined(art.owl(mood, 35, B - 17, f, 'book').filter(([x]) => mood !== 'asleep' || x <= 54));
-function owl(mood, f) {
-  return mood === 'asleep' ? asleep(f) : plain(mood, f);
-}
-const sleeper = (dx, dy) => plain('asleep', 0).map(([x, y, c]) => [x + dx, y + dy, c]);
-const zs = (f, ...at) => outlined(at.flatMap(([x, y]) => stamp(['ssss', '..s.', '.s..', 'ssss'], x, y - (f % 4 > 1 ? 1 : 0), { s: '#dfe7ff' })));
-
-function hammock(dx) {
-  const cloth = [], x0 = 33, x1 = 57;
-  for (let x = x0; x <= x1; x++) {
-    const k = Math.sin((x - x0) / (x1 - x0) * Math.PI), top = Math.round(B + 13 + k * 2), end = Math.round(B + 14 + k * 9);
-    for (let y = top; y <= end; y++) cloth.push([x + dx, y, y === top ? '#ffd98a' : x % 6 < 2 ? '#ff6b6b' : '#22b8a6']);
-  }
-  const ropes = [x0, x1].flatMap(x => Array.from({ length: 10 }, (_, i) => [x + (i > 4 ? dx : 0), B + 3 + i, '#d9b98a']));
-  return [...outlined(ropes), ...sleeper(dx, 21), ...outlined(cloth)];
-}
-
-// --- The book thief: a squirrel tries to steal a book while the owl sleeps, and never gets away with it ---
-const SQUIRREL = ['........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..', '..coooootttt..', '..occooooott..', '..oocooooo....'];
-const FUR = { o: '#d9713f', t: '#a84e2c', l: '#f0a06a', c: '#fff1d6', k: LINE };
-const flip = rows => rows.map(row => [...row].reverse().join(''));
-const between = (t, t0, t1, a, b) => Math.round(a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
-const LOOP = 66;
-function thief(t) {
-  const goal = 3 + s.rounds * 4, caught = between(1, 0, 2, goal, 62);
-  let x, right = false, walking = false, book = false;
-  if (t < 5) return null;
-  if (t < 10) x = between(t, 5, 7, 68, 60);                                   // peeks around the trunk
-  else if (t < 20) { x = between(t, 10, 20, 60, goal); walking = true; }      // tiptoes to the books
-  else if (t < 25) x = goal;
-  else if (t < 32) { x = between(t, 25, 32, goal, caught); right = walking = book = true; } // walks off with one
-  else if (t < 41) { x = caught; right = t < 36; book = true; }                // caught: does not move
-  else if (t < 48) { x = between(t, 41, 48, caught, goal); walking = book = true; } // brings it back
-  else if (t < 52) x = goal;
-  else if (t < 60) { x = between(t, 52, 60, goal, 70); right = walking = true; } // runs away
-  else return null;
-  return { x, right, walking, book: book && s.rounds > 0, spotted: t >= 32 && t < 41 };
-}
-
-function asleep(f) {
-    const t = f % LOOP, q = thief(t), watching = t >= 31 && t < 50, dx = [0, 0, 1, 1, 0, 0, -1, -1][Math.floor(f / 2) % 8], p = hammock(dx);
-    if (watching) for (const X of t < 34 ? [46] : [40, 46]) p.push(...box(X + dx, B + 9, 4, 4, '#fff1d6'), ...box(X + dx + (t < 41 ? 1 : 0), B + 9, 2, 2, LINE)); // one eye opens, then both
-    else p.push(...zs(f, [60, B + 8], [63, B + 14]));
-    if (q) {
-      const rows = [...SQUIRREL, q.walking && f % 2 ? '...oo.oo......' : '..oo..ooo.....'], body = stamp(q.right ? flip(rows) : rows, q.x, B - 10, FUR);
-      if (q.book) body.push(...lying(q.right ? q.x + 12 : q.x - 6, B - 6, 8, s.rounds - 1));
-      p.push(...outlined(body));
-      if (q.spotted) p.push(...outlined(stamp(['r', 'r', 'r', '.', 'r'], q.x + (q.right ? 11 : 2), B - 17, { r: '#ff6b6b' })));
-    }
-    return p;
-}
-
-function branch() {
-  const p = [];
-  for (let x = 1; x < W; x++) {
-    const thick = x < 8 ? 2 : x < 58 ? 3 : 4;
-    p.push([x, B, WOOD[0]], ...box(x, B + 1, 1, thick - 1, WOOD[1]));
-  }
-  for (const [x, w] of [[11, 6], [24, 4], [36, 8], [52, 5]]) p.push(...box(x, B + 1, w, 1, WOOD[2]));
-  p.push(...box(63, B - 2, 5, 2, WOOD[0]), ...box(65, B - 4, 3, 2, WOOD[0]), ...box(64, B + 4, 4, 2, WOOD[1]), ...box(66, B + 6, 2, 2, WOOD[2]));
-  return outlined(p);
-}
-
-function sign(f) {
-  const t = art.text(TIMES[s.mood], LINE), w = t.w + 6, left = 17 - Math.floor(w / 2), swing = s.mood === 'asleep' ? 0 : [0, 0, 1, 1, 0, 0, -1, -1][Math.floor(f / 2) % 8], top = B + 8, X = left + swing;
-  const ropes = [left + 2, left + w - 3].flatMap(x => Array.from({ length: 5 }, (_, i) => [x + (i > 2 ? swing : 0), B + 3 + i, '#d9b98a']));
-  return outlined([...ropes, ...box(X, top, w, 10, WOOD[0]), ...box(X, top + 9, w, 1, WOOD[1]), ...box(X + 1, top + 1, w - 2, 8, '#fff1d6'), ...t.pixels.map(([x, y, c]) => [X + 3 + x, top + 3 + y, c])]);
-}
-
-const SPINES = ['#ff6b6b', '#ffc53d', '#22b8a6', '#4aa8ff', '#ff9e4f']; // the colors of the books in the panel
-const lying = (x, y, w, i) => [...box(x, y, w, 2, SPINES[i % 5]), ...box(x + w - 2, y, 2, 1, '#fff1d6'), ...box(x + 2, y, 1, 2, '#ffffff')];
-const standing = (x, i) => { const h = [9, 7, 8, 10, 8][i % 5]; return [...box(x, B - h, 3, h, SPINES[i % 5]), ...box(x, B - h + 2, 3, 1, '#ffffff')]; };
-function rounds() {
-  const stolen = s.mood === 'asleep' && (thief(f % LOOP) || {}).book ? 1 : 0;
-  return outlined(Array.from({ length: s.rounds - stolen }, (_, i) => standing(2 + i * 4, i)).flat());
-}
-const leaves = () => outlined([...leaf(60, B - 6), ...leaf(63, B - 10), ...(s.mood === 'asleep' ? [] : leaf(59, B + 4, true))]);
-
 let f = 0;
 const canvas = document.getElementById('owl');
 function draw() {
   canvas.width = W; canvas.height = H;
   canvas.style.width = W * CELL + 'px'; canvas.style.height = H * CELL + 'px';
   const c = canvas.getContext('2d');
-  for (const [x, y, color] of [...sign(f), ...branch(), ...leaves(), ...rounds(), ...owl(s.mood, f)]) { c.fillStyle = color; c.fillRect(x, y, 1, 1); }
+  for (const [x, y, color] of branch.draw({ mood: s.mood, time: TIMES[s.mood], rounds: s.rounds, f, holding: 'book' })) { c.fillStyle = color; c.fillRect(x, y, 1, 1); }
   document.body.classList.toggle('dark', s.page === 'dark');
   for (const b of document.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', String(s[b.dataset.k]) === b.dataset.v);
 }

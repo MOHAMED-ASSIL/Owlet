@@ -3,4 +3,5 @@ body { --cell: 3px; --left: 0px; margin: 0; height: 100vh; overflow: hidden; bac
 canvas { position: absolute; left: var(--left); top: 0; width: calc(68 * var(--cell)); height: calc(48 * var(--cell)); image-rendering: pixelated;
   opacity: 0; transform: translateX(24px); transition: opacity .2s, transform .25s ease-out; }
 .out canvas { opacity: 1; transform: none; }
+.out.near canvas { opacity: .1; }
 @media (prefers-reduced-motion: reduce) { canvas { transition: none; } }

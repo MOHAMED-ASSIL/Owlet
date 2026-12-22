@@ -5,13 +5,17 @@ const CHEER_FRAMES = 8;
 let state = null;
 let frame = 0;
 let cheer = 0;
+let mood = '';
 
 function draw() {
   if (!state) return;
+  const now = format.mood(state, cheer);
+  if (now !== mood) frame = 0; // the story of a pause starts at its beginning
+  mood = now;
   const c = document.getElementById('owl').getContext('2d');
   c.clearRect(0, 0, branch.W, branch.H);
   const pixels = branch.draw({
-    mood: format.mood(state, cheer),
+    mood,
     time: format.clock(state.seconds),
     rounds: state.rounds,
     f: calm.matches ? 0 : frame,
@@ -27,6 +31,7 @@ owlet.onState(next => {
   if (state && next.rounds > state.rounds) cheer = CHEER_FRAMES;
   state = next;
   body.classList.toggle('out', state.perched);
+  body.classList.toggle('near', state.near);
   draw();
 });
 

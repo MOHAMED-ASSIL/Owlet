@@ -7,6 +7,7 @@ const branch = require('./ui/branch');
 const format = require('./ui/format');
 
 const PANEL = { width: 288, height: 328 }; // the panel reports its real height once it is drawn
+const NEAR = 24; // how close the mouse comes before the branch fades
 const FADE_MS = 260; // time for the owl to fade out before its window is hidden
 const session = createSession();
 let tray = null;
@@ -20,8 +21,12 @@ let look = '';
 let closeTo = 'minimized'; // where the owl goes when the panel closes: 'minimized' | 'hidden'
 let perched = false;
 let hideTimer = null;
+let near = false; // the mouse is close to the branch, so it fades
 
-const state = () => session.state(performance.now());
+// For trying things out from source: with --fast, a 25 minute round takes one minute.
+const speed = !app.isPackaged && process.argv.includes('--fast') ? 25 : 1;
+const clock = () => performance.now() * speed;
+const state = () => session.state(clock());
 
 function trayIcon() {
   // Draw at the exact size Windows shows (16 px, times the display scaling), so it is never stretched.
@@ -69,6 +74,15 @@ function createPerch() {
   perch.setAlwaysOnTop(true, 'screen-saver'); // the highest level, to stay above maximized windows
   perch.setIgnoreMouseEvents(true); // only for looking: every click reaches the window behind
   placePerch();
+}
+
+// The branch ignores the mouse, so it cannot notice it by itself.
+function watchMouse() {
+  const mouse = screen.getCursorScreenPoint(), { x, y, width, height } = perch.getBounds();
+  const next = perched && mouse.x > x - NEAR && mouse.x < x + width + NEAR && mouse.y > y - NEAR && mouse.y < y + height + NEAR;
+  if (next === near) return;
+  near = next;
+  publish();
 }
 
 function placePanel() {
@@ -127,7 +141,7 @@ function updatePerch() {
 // Tells the windows and the tray icon about the current state, but only when something visible changed.
 function publish() {
   if (!panel || !perch) return;
-  const now = { ...state(), perched };
+  const now = { ...state(), perched, near };
   const text = JSON.stringify({ ...now, progress: Math.floor(now.progress * 1500), totalMs: Math.floor(now.totalMs / 1000) });
   if (text === sent) return;
   sent = text;
@@ -147,7 +161,7 @@ function listenToWindows() {
   });
   on('act', (name, value) => {
     const { phase } = state();
-    session.act(name, performance.now(), value);
+    session.act(name, clock(), value);
     if (name === 'start' && phase !== state().phase) {
       if (phase === 'idle') closeTo = 'minimized';
       closePanel(); // out of the way: time to study
@@ -194,8 +208,9 @@ if (!app.requestSingleInstanceLock()) {
       if (panel.isVisible()) placePanel();
     });
     setInterval(() => {
-      session.tick(performance.now());
+      session.tick(clock());
       publish();
     }, 250);
+    setInterval(() => { if (perched || near) watchMouse(); }, 100);
   });
 }
