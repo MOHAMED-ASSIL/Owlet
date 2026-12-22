@@ -181,7 +181,8 @@ function listenToWindows() {
 }
 
 if (!app.requestSingleInstanceLock()) {
-  app.quit();
+  console.log('Owlet is already running. Its panel has been opened.');
+  app.exit(); // at once, before Electron tries to use files that the running copy has open
 } else {
   app.setAppUserModelId('io.github.owlet');
   app.on('second-instance', () => { if (panel) openPanel(); });
