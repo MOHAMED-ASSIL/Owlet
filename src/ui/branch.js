@@ -1,4 +1,5 @@
 // The small owl's branch, drawn as plain pixels [x, y, color] like everything in pixels.js.
+// The stories of the squirrel are timelines: t is the moment in the story, counted in frames.
 (function (root) {
   const art = typeof module !== 'undefined' ? require('./pixels') : root.art;
   const W = 68, H = 48;
@@ -81,6 +82,7 @@
   const butterfly = (x, y, f) => stamp(f % 2 ? ['.a.a.', '.akb.', '.bkb.'] : ['aa.aa', 'aakaa', '.bkb.'],
     x + Math.round(Math.sin(f / 7) * 11), y + Math.round(Math.sin(f / 3) * 2), { a: '#ff9e4f', b: '#ffc53d', k: '#17171c' });
 
+  // Moves from a to b while t goes from t0 to t1, and stays there.
   const between = (t, t0, t1, a, b) => Math.round(a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
 
   // Both stories say where the squirrel is at moment t, or null when it is away.
@@ -135,19 +137,36 @@
 
   // --- A finished round: for once the squirrel is a friend. It runs in, they high five, dance, and it runs home. ---
   const FRIEND_X = 55;
+
+  // Where the squirrel is at frame f of the celebration, or null when it is away.
+  function friend(f, dancing, sway) {
+    if (f < 2 || f >= 16) return null;
+    const running = f < 5 || f >= 13, step = running && Math.floor(f * 2) % 2;
+    if (f < 5) return { x: between(f, 2, 4.5, 70, FRIEND_X), up: 0, right: false, step }; // runs in
+    if (f >= 13) return { x: between(f, 13, 15.5, FRIEND_X, 70), up: 0, right: true, step }; // runs home
+    const up = art.hop(dancing ? f + 1 : f); // jumps with the owl for the high five, and in turns while dancing
+    return { x: FRIEND_X + sway, up, right: dancing && Math.floor(f) % 4 === 3, step };
+  }
+
+  const highFive = () => outlined(stamp(['..y..', '.yyy.', 'yywyy', '.yyy.', '..y..'], 53, TOP - 15, { y: '#ffc53d', w: '#ffffff' }));
+
+  // Notes rise from the headphones, one after another.
+  function music(f) {
+    return [[29, 7], [60, 8.5], [27, 10]].flatMap(([x, start]) => {
+      const t = f - start;
+      if (t < 0 || t >= 3) return [];
+      return outlined(stamp(['.nn', '.n.', 'nn.'], x + Math.floor(t * 2) % 2, 7 - Math.floor(t * 2), { n: '#a78bfa' }));
+    });
+  }
+
   function celebration(f) {
     const dancing = f >= 7 && f < 13, sway = dancing ? [0, 1, 0, -1][Math.floor(f) % 4] : 0;
-    const p = [...(f < 7 ? art.confetti(f, W, TOP) : []), ...outlined(art.owl('cheer', OWL_X + sway, TOP - 17, f))];
-    if (f < 2 || f >= 16) return p;
-    const x = f < 5 ? between(f, 2, 4.5, 70, FRIEND_X) : f < 13 ? FRIEND_X + sway : between(f, 13, 15.5, FRIEND_X, 70);
-    const running = f < 5 || f >= 13, up = running ? 0 : art.hop(dancing ? f + 1 : f); // together for the high five, in turns while dancing
-    const right = f >= 13 || (dancing && Math.floor(f) % 4 === 3);
-    p.push(...outlined(squirrel(x, TOP - 10 - up, { right, step: running && Math.floor(f * 2) % 2 })));
-    if (f >= 5 && f < 7) p.push(...outlined(stamp(['..y..', '.yyy.', 'yywyy', '.yyy.', '..y..'], 53, TOP - 15, { y: '#ffc53d', w: '#ffffff' })));
-    if (dancing) for (const [nx, start] of [[29, 7], [60, 8.5], [27, 10]]) { // music from the headphones
-      const t = f - start;
-      if (t >= 0 && t < 3) p.push(...outlined(stamp(['.nn', '.n.', 'nn.'], nx + Math.floor(t * 2) % 2, 7 - Math.floor(t * 2), { n: '#a78bfa' })));
-    }
+    const p = f < 7 ? art.confetti(f, W, TOP) : [];
+    p.push(...outlined(art.owl('cheer', OWL_X + sway, TOP - 17, f)));
+    const guest = friend(f, dancing, sway);
+    if (guest) p.push(...outlined(squirrel(guest.x, TOP - 10 - guest.up, guest)));
+    if (f >= 5 && f < 7) p.push(...highFive());
+    if (dancing) p.push(...music(f));
     return p;
   }
 

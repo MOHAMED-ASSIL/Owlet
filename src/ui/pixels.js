@@ -1,9 +1,13 @@
-// All of Owlet's pixel art. Every function returns plain pixels: [x, y, color].
+// All of Owlet's pixel art. Every drawing function returns a list of plain pixels: [x, y, color].
+// Later pixels cover earlier ones, so the order is the order of painting: background first.
+// In all drawing code, p is the list being built and f is the frame number, 0 when the mood began.
 (function (root) {
   const COLORS = { '#': '#a78bfa', d: '#7c5fd6', l: '#cdbcff', w: '#fff1d6', k: '#17171c', b: '#ffc53d', h: '#ff6b6b',
     c: '#22b8a6', t: '#b9a98c', m: '#4aa8ff', s: '#dfe7ff' };
+  // Turns text rows into pixels: each letter is a color, and any other character stays empty.
   const stamp = (rows, x0, y0, colors = COLORS) => rows.flatMap((row, y) =>
     [...row].flatMap((ch, x) => (colors[ch] ? [[x0 + x, y0 + y, colors[ch]]] : [])));
+  // A filled rectangle.
   const box = (x, y, w, h, color) => Array.from({ length: w * h }, (_, i) => [x + (i % w), y + Math.floor(i / w), color]);
 
   // --- Tray icon, 16x16 ---
@@ -47,28 +51,44 @@
   }
   const MUG = ['kkkk..', 'mmmmm.', 'mwmm.m', 'mmmmm.', 'mmmm..'];
   const Z = ['ssss', '..s.', '.s..', 'ssss'];
-  const EYES = [5, 11];
 
   const hop = f => [0, 1, 2, 1][Math.floor(f * 2) % 4]; // jumping for joy
+
+  function eyes(mood, x, y, f) {
+    const p = [], blink = mood === 'focus' && f % 12 === 11;
+    for (const side of ['left', 'right']) {
+      const ex = x + (side === 'left' ? 5 : 11), ey = y + 5;
+      if (mood === 'asleep' || blink) p.push(...box(ex, ey, 4, 4, COLORS['#']), ...box(side === 'left' ? ex : ex + 1, ey + 2, 3, 1, COLORS.k));
+      else if (mood === 'focus') p.push(...box(ex + [0, 1, 2][Math.floor(f / 2) % 3], ey + 2, 2, 2, COLORS.k)); // follow the lines
+      else p.push(...box(ex + 1, ey + 1, 2, 1, COLORS.k), [ex, ey + 2, COLORS.k], [ex + 3, ey + 2, COLORS.k]); // happy
+    }
+    return p;
+  }
+
+  function raisedWings(x, y) {
+    const parts = [[0, 7, 4], [18, 7, 4], [1, 10, 2], [17, 10, 2]]; // [x, y, height]
+    return parts.flatMap(([wx, wy, h]) => box(x + wx, y + wy, 2, h, COLORS['#']));
+  }
+
+  function hotDrink(x, y, f) {
+    const steam = [0, 1, 2].map(i => [x + 21 + ((i + f) % 2), y + 8 - i, '#c3d0ee']);
+    return [...stamp(MUG, x + 16, y + 10), ...steam];
+  }
+
+  function snoring(x, y, f) {
+    const up = f % 4 > 1 ? 1 : 0;
+    return [...stamp(Z, x + 21, y + 2 - up), ...stamp(Z, x + 25, y - 4 - up)];
+  }
+
+  // x, y: the top left corner. holding: what is in its wings while studying, from propFor.
   function owl(mood, x, y, f, holding) {
-    let p = [];
     if (mood === 'cheer') y -= hop(f);
-    p.push(...stamp(OWL, x, y));
-    if (mood === 'cheer') { // wings up
-      for (const [wx, wy, h] of [[0, 7, 4], [18, 7, 4], [1, 10, 2], [17, 10, 2]]) p.push(...box(x + wx, y + wy, 2, h, COLORS['#']));
-    }
-    for (const ex of EYES) {
-      const X = x + ex, Y = y + 5, blink = mood === 'focus' && f % 12 === 11;
-      if (mood === 'asleep' || blink) p.push(...box(X, Y, 4, 4, COLORS['#']), ...box(ex === 5 ? X : X + 1, Y + 2, 3, 1, COLORS.k));
-      else if (mood === 'focus') p.push(...box(X + [0, 1, 2][Math.floor(f / 2) % 3], Y + 2, 2, 2, COLORS.k)); // eyes follow the lines
-      else p.push(...box(X + 1, Y + 1, 2, 1, COLORS.k), [X, Y + 2, COLORS.k], [X + 3, Y + 2, COLORS.k]); // happy
-    }
+    const p = stamp(OWL, x, y);
+    if (mood === 'cheer') p.push(...raisedWings(x, y));
+    p.push(...eyes(mood, x, y, f));
     if (mood === 'focus') p.push(...prop(holding, x, y, f));
-    if (mood === 'break') {
-      p.push(...stamp(MUG, x + 16, y + 10));
-      for (let i = 0; i < 3; i++) p.push([x + 21 + ((i + f) % 2), y + 8 - i, '#c3d0ee']);
-    }
-    if (mood === 'asleep') p.push(...stamp(Z, x + 21, y + 2 - (f % 4 > 1 ? 1 : 0)), ...stamp(Z, x + 25, y - 4 - (f % 4 > 1 ? 1 : 0)));
+    if (mood === 'break') p.push(...hotDrink(x, y, f));
+    if (mood === 'asleep') p.push(...snoring(x, y, f));
     return p;
   }
 
@@ -94,37 +114,66 @@
   const W = 72, H = 34, GROUND = 28;
   const STARS = [[6, 4], [14, 9], [22, 3], [31, 7], [43, 2], [50, 7], [10, 15], [57, 14], [3, 11], [48, 13], [66, 12], [19, 16]];
   const NIGHT = ['#111a35', '#162447', '#1d315c', '#132346'], DAWN = ['#4a3f86', '#a35f92', '#ee9a78', '#54386f'];
-  // progress: 0..1 through the round, moves the moon. rounds: books in the pile. f: frame number, 0 when the mood began.
-  function scene({ mood, progress, rounds, f, holding }) {
-    const dawn = mood === 'break', sky = dawn ? DAWN : NIGHT;
-    const p = [...box(0, 0, W, 10, sky[0]), ...box(0, 10, W, 9, sky[1]), ...box(0, 19, W, 15, sky[2])];
-    if (dawn) {
-      const sun = ['..yyyy..', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', '.yyyyyy.', '..yyyy..'];
-      p.push(...stamp(sun, 9, Math.max(11, 20 - Math.floor(f / 3)), { y: '#ffe08a' }));
-      const drift = Math.floor(f / 12) % 6; // clouds
-      for (const [x, y, w] of [[2, 6, 9], [30, 4, 7], [50, 12, 10]])
-        p.push(...box(x + drift, y, w, 1, '#f3b9a8'), ...box(x + 2 + drift, y - 1, w - 4, 1, '#f3b9a8'));
-    } else {
-      STARS.forEach(([x, y], i) => p.push([x, y, (f + i * 3) % 14 < 2 ? '#4a5f94' : '#dfe7ff']));
-      const mx = Math.round(3 + progress * 43), my = Math.round(8 - Math.sin(progress * Math.PI) * 6); // stops before the window buttons
-      p.push(...stamp(['.yyyy.', 'yyyyyy', 'yyoyyy', 'yyyyoy', 'yyyyyy', '.yyyy.'], mx, my, { y: '#ffe9a8', o: '#eacb78' }));
-      const s = f % 80 - 40; // now and then, a shooting star
-      if (mood === 'focus' && s >= 0 && s < 5)
-        for (let i = 0; i < 4; i++) p.push([10 + s * 4 - i, 5 + s - Math.floor(i / 2), i ? '#8fa6dc' : '#ffffff']);
-    }
+
+  function sunrise(f) {
+    const sun = ['..yyyy..', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', '.yyyyyy.', '..yyyy..'];
+    const p = stamp(sun, 9, Math.max(11, 20 - Math.floor(f / 3)), { y: '#ffe08a' });
+    const drift = Math.floor(f / 12) % 6;
+    for (const [x, y, w] of [[2, 6, 9], [30, 4, 7], [50, 12, 10]]) // clouds
+      p.push(...box(x + drift, y, w, 1, '#f3b9a8'), ...box(x + 2 + drift, y - 1, w - 4, 1, '#f3b9a8'));
+    return p;
+  }
+
+  function nightSky(progress, f) {
+    const stars = STARS.map(([x, y], i) => [x, y, (f + i * 3) % 14 < 2 ? '#4a5f94' : '#dfe7ff']); // each twinkles in turn
+    const moon = ['.yyyy.', 'yyyyyy', 'yyoyyy', 'yyyyoy', 'yyyyyy', '.yyyy.'];
+    const x = Math.round(3 + progress * 43), y = Math.round(8 - Math.sin(progress * Math.PI) * 6); // stops before the window buttons
+    return [...stars, ...stamp(moon, x, y, { y: '#ffe9a8', o: '#eacb78' })];
+  }
+
+  function shootingStar(f) {
+    const t = f % 80 - 40; // only now and then
+    if (t < 0 || t >= 5) return [];
+    return [0, 1, 2, 3].map(i => [10 + t * 4 - i, 5 + t - Math.floor(i / 2), i ? '#8fa6dc' : '#ffffff']);
+  }
+
+  function hills(color) {
+    const p = [];
     for (let x = 0; x < W; x++) {
       const top = Math.round(24 + Math.sin(x / 7) * 2 + Math.sin(x / 3.1 + 1));
-      p.push(...box(x, top, 1, H - top, sky[3]));
+      p.push(...box(x, top, 1, H - top, color));
     }
-    p.push(...box(0, GROUND, W, 1, '#b07a4e'), ...box(0, GROUND + 1, W, 3, '#8a5a38'), ...box(0, GROUND + 4, W, 2, '#5f3c27'));
-    [[4, 30, 9], [25, 31, 7], [41, 30, 12], [60, 31, 6]].forEach(([x, y, w]) => p.push(...box(x, y, w, 1, '#6f472d')));
-    if (mood === 'cheer') p.push(...confetti(f, W, GROUND));
-    const count = Math.min(rounds, 16);
-    for (let i = 0; i < count; i++) {
-      const left = i >= 8, n = i % 8, x = (left ? 7 : 51) + [0, 1, 0, 2, 1][i % 5];
-      const y = GROUND - 2 - n * 2 - (i === rounds - 1 ? dropHeight(mood, f) : 0);
+    return p;
+  }
+
+  function desk() {
+    const grain = [[4, 30, 9], [25, 31, 7], [41, 30, 12], [60, 31, 6]]; // [x, y, width]
+    return [
+      ...box(0, GROUND, W, 1, '#b07a4e'), ...box(0, GROUND + 1, W, 3, '#8a5a38'), ...box(0, GROUND + 4, W, 2, '#5f3c27'),
+      ...grain.flatMap(([x, y, w]) => box(x, y, w, 1, '#6f472d')),
+    ];
+  }
+
+  // Two piles of 8: first on the right of the owl, then on the left. drop: how high above the pile the newest book still is.
+  function bookPiles(rounds, drop) {
+    const p = [];
+    for (let i = 0; i < Math.min(rounds, 16); i++) {
+      const x = (i < 8 ? 51 : 7) + [0, 1, 0, 2, 1][i % 5]; // not perfectly straight
+      const y = GROUND - 2 - (i % 8) * 2 - (i === rounds - 1 ? drop : 0);
       p.push(...box(x, y, 12, 2, SPINES[i % 5]), ...box(x + 10, y, 2, 1, '#fff1d6'), ...box(x + 2, y, 1, 2, '#ffffff'));
     }
+    return p;
+  }
+
+  // progress: 0 to 1 through the round, moves the moon. rounds: books in the piles.
+  function scene({ mood, progress, rounds, f, holding }) {
+    const sky = mood === 'break' ? DAWN : NIGHT;
+    const p = [...box(0, 0, W, 10, sky[0]), ...box(0, 10, W, 9, sky[1]), ...box(0, 19, W, 15, sky[2])];
+    p.push(...(mood === 'break' ? sunrise(f) : nightSky(progress, f)));
+    if (mood === 'focus') p.push(...shootingStar(f));
+    p.push(...hills(sky[3]), ...desk());
+    if (mood === 'cheer') p.push(...confetti(f, W, GROUND));
+    p.push(...bookPiles(rounds, dropHeight(mood, f)));
     p.push(...owl(mood, 26, GROUND - 17, f, holding));
     if (mood === 'cheer') p.push(...cap(26, GROUND - 17, f));
     return p.filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H);
