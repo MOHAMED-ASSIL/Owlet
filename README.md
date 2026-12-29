@@ -4,6 +4,10 @@ A tiny pixel owl that sits on a branch at the edge of your screen and studies wi
 
 ![The panel, and the owl on its branch](docs/owlet.png)
 
+When you pause, Owlet falls asleep, and a squirrel comes for your books:
+
+![A squirrel takes a book, the owl opens its eyes, and the squirrel brings it back](docs/squirrel.gif)
+
 ## Install
 
 Download the `Owlet-Setup` file from the [latest release](../../releases/latest) and open it. It needs no administrator rights, and Owlet opens when it finishes. After that, open it from the Start menu.
