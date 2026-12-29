@@ -143,7 +143,7 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 owlet/
   package.json  package-lock.json  README.md  LICENSE  .gitignore  .gitattributes
   .github/      workflows/build.yml (tests, installer and releases)
-  docs/         requirements, design, plan
+  docs/         requirements, design, plan and the README pictures
   design/       branch-mockup.html
   src/          main.js  preload.js  session.js  view.js  platform.js
   src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  branch.js  pixels.js  format.js
@@ -176,7 +176,7 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 - **For users:** each version is a GitHub Release with one setup file.
 - **Built by GitHub, not by a personal PC:** `.github/workflows/build.yml` runs the tests and builds the setup file on every change. Pushing a tag such as `v1.0.2` also prepares a draft release with the setup file, to check and publish by hand.
-- **For developers:** Node is the only thing to install. Exact dependency versions are locked in `package-lock.json`.
+- **For developers:** Node is the only thing to install. Exact dependency versions are locked in `package-lock.json`. The `overrides` in `package.json` replace a few outdated packages inside electron-builder that have known security problems; they can go once electron-builder updates them itself.
 - **License:** MIT, the usual simple choice that lets anyone use and change it.
 - **macOS and Linux:** not in version 1. Electron supports them, so they remain possible later.
 

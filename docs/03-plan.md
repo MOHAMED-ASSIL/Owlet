@@ -1,6 +1,6 @@
 # Owlet: Build Plan
 
-Status: M1 to M6 built, M7 in progress, last updated 2026-12-29
+Status: **done**, version 1.0.2 published 2026-12-29
 Based on: `01-requirements.md` and `02-design.md`
 
 Each milestone ends with something to try, and one or more git commits. The next one starts when it works.
@@ -85,7 +85,7 @@ Published after a period of real use.
 - [x] Add the GitHub workflow: tests, a start test and the setup file build
 - [x] Check the files and commit history for personal details
 - [x] Test the setup file on a PC or account that never had the project
-- [ ] Publish the repository and the first release
+- [x] Publish the repository and the first release
 
 **Check:** a friend can install and use Owlet with only the GitHub link.
 
