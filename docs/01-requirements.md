@@ -58,7 +58,7 @@ The motivation is a companion that wakes up when you work, a row of books that s
 - **No memory:** nothing is saved. Quitting clears the sessions, the total and the rounds.
 - **Active only when used:** the app does not start with the computer and sends no reminders when closed.
 - **Private:** no account, no network access, no tracking.
-- **Accurate:** the timer is correct even when Owlet is hidden. If the PC sleeps, the sleep time is not counted.
+- **Accurate:** the timer is correct even when Owlet is hidden. Time while the PC sleeps is not counted, and locking the PC pauses a focus period (a break goes on).
 - **Light:** no noticeable effect on the PC while running.
 - **Look:** a small pixel-art logo and a compact terminal-style panel; the time is always easy to read. If animations are turned off in Windows, Owlet stays still.
 - **Easy to install:** one setup file, nothing else to install, no configuration, no administrator rights.
@@ -103,7 +103,7 @@ The motivation is a companion that wakes up when you work, a row of books that s
 
 Saved history, daily goals, streaks, weekly statistics, start with the computer, custom Pomodoro lengths, daily outfits for Owlet, subject keywords in other languages, sounds, website blocking, cloud sync, automatic updates, macOS, Linux, phones and tablets.
 
-Saved history is the most likely next step. Streaks and weekly statistics depend on it.
+Saved history is left out on purpose, not postponed: open Owlet, study, close it. Streaks and weekly statistics would need it, so they are out too.
 
 ## 8. Constraints
 
@@ -115,11 +115,11 @@ Saved history is the most likely next step. Streaks and weekly statistics depend
 
 | Risk | Response |
 |---|---|
-| Without memory, motivation may fade after a few days | Use it for a week or two, then decide on saved history |
+| Without memory, motivation may fade after a few days | Accepted: Owlet is a companion for the moment, not a tracker (decided 2026-12-29) |
 | Owlet distracts instead of helping | Small, slow motion; the squirrel only appears during a pause and for a few seconds after a round; Owlet can be hidden in the tray with one click |
 | Owlet covers something | Clicks pass through it, it fades when the mouse comes near, and it can be hidden |
 | Owlet may not show above some full-screen apps | Test with a full-screen PDF reader, browser and video; document any limits |
 | Windows hides new tray icons in the overflow menu | Explain in the README how to pin the icon |
 | Windows warns people because the app is not signed | Explain the warning honestly in the README; the source code is public. Signing costs money, so consider it if many people use Owlet |
-| "Owlet" is also a baby monitor brand | Fine for personal use. Check the name before publishing, and state that this project is unrelated |
+| "Owlet" is also a baby monitor brand | The name stays (decided 2026-12-29). State in the public README that this project is unrelated |
 | Personal details become public on GitHub | Check the files and the commit history, including the commit email, before publishing |

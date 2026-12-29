@@ -2,6 +2,7 @@ const path = require('node:path');
 const { app, BrowserWindow, Menu, Notification, Tray, dialog, ipcMain, nativeImage, powerMonitor, screen } = require('electron');
 const { panelPosition, perchPosition, iconBitmap } = require('./platform');
 const { createSession } = require('./session');
+const { createView } = require('./view');
 const art = require('./ui/pixels');
 const branch = require('./ui/branch');
 const format = require('./ui/format');
@@ -11,16 +12,14 @@ const NEAR = 24; // how close the mouse comes before the branch fades
 const CHEER_MS = 5600; // the 16 frames of the celebration
 const FADE_MS = 260; // time for the owl to fade out before its window is hidden
 const session = createSession();
+const view = createView();
 let tray = null;
 let panel = null;
 let perch = null;
-let closedAt = 0;
 let sent = '';
 let look = '';
 
-// One owl in three sizes: the panel (open), on the branch (minimized) or only the tray icon (hidden).
-let closeTo = 'minimized'; // where the owl goes when the panel closes: 'minimized' | 'hidden'
-let perched = false;
+let perched = false; // the branch is showing
 let hideTimer = null;
 let rounds = 0;
 let cheerUntil = 0; // a finished round is celebrated until then, in both windows at once
@@ -32,7 +31,6 @@ let near = false; // the mouse is close to the branch, so it fades
 // For trying things out from source: with --fast, a 25 minute round takes one minute.
 const speed = !app.isPackaged && process.argv.includes('--fast') ? 25 : 1;
 const clock = () => performance.now() * speed;
-const state = () => session.state(clock());
 
 function trayIcon() {
   // Draw at the exact size Windows shows (16 px, times the display scaling), so it is never stretched.
@@ -72,7 +70,7 @@ function createPanel() {
   });
   // Windows often hides new tray icons, so show the panel at start to make clear that Owlet is running.
   // It opens without focus, so it stays until it has been clicked or closed.
-  panel.once('ready-to-show', () => { placePanel(); panel.showInactive(); });
+  panel.once('ready-to-show', () => { view.open(); placePanel(); panel.showInactive(); });
 }
 
 function createPerch() {
@@ -110,6 +108,7 @@ function placePerch() {
 
 function openPanel() {
   if (quitting) return;
+  view.open();
   placePanel();
   panel.show();
   panel.focus();
@@ -117,22 +116,21 @@ function openPanel() {
 }
 
 function closePanel() {
-  if (quitting || !panel.isVisible()) return;
+  if (quitting || !view.close(performance.now())) return;
   panel.hide();
-  closedAt = performance.now();
   updatePerch();
 }
 
 function togglePanel() {
-  // Clicking the icon first takes focus from the panel, which closes it. Do not reopen it with the same click.
-  if (panel.isVisible()) closePanel();
-  else if (performance.now() - closedAt > 250) openPanel();
+  const next = view.click(performance.now());
+  if (next === 'open') openPanel();
+  else if (next === 'close') closePanel();
 }
 
-// Shows the owl on its branch during a session, unless the panel is open or the owl was hidden.
+// Shows or hides the branch.
 function updatePerch() {
   if (quitting) return;
-  const next = state().phase !== 'idle' && closeTo === 'minimized' && !panel.isVisible();
+  const next = view.size(session.state().phase) === 'minimized';
   if (next !== perched) {
     perched = next;
     clearTimeout(hideTimer);
@@ -146,10 +144,11 @@ function updatePerch() {
   publish();
 }
 
-// Tells the windows and the tray icon about the current state, but only when something visible changed.
+// Brings the timer up to date, then tells the windows and the tray icon, but only when something visible changed.
 function publish() {
   if (!panel || !perch || quitting) return;
-  const now = { ...state(), perched, near };
+  announce(session.tick(clock()));
+  const now = { ...session.state(), perched, near };
   if (now.rounds > rounds) cheerUntil = performance.now() + CHEER_MS;
   rounds = now.rounds;
   now.cheering = performance.now() < cheerUntil && now.phase !== 'idle' && !now.paused;
@@ -168,7 +167,7 @@ function publish() {
 // Windows notifications for what the timer reports. Clicking one opens the panel.
 function announce(events) {
   for (const event of events) {
-    const { title, body } = format.notice(event, state());
+    const { title, body } = format.notice(event, session.state());
     if (notice) notice.close();
     // A finished round in stopwatch mode makes no sound: you are still studying.
     notice = new Notification({ title, body, silent: event === 'round' });
@@ -179,7 +178,7 @@ function announce(events) {
 
 // Nothing is saved, so quitting with focus time asks first. Windows shutting down is never held up by this.
 async function beforeQuit(event) {
-  const { totalMs } = state();
+  const { totalMs } = session.state();
   if (quitting || totalMs < 1000) { quitting = true; return; }
   event.preventDefault();
   if (asking) return;
@@ -206,21 +205,20 @@ function listenToWindows() {
     if (event.sender === panel.webContents) handler(...values);
   });
   on('act', (name, value) => {
-    const { phase } = state();
+    const { phase } = session.state();
     announce(session.act(name, clock(), value));
     if (name !== 'setSubject') cheerUntil = 0; // you are already moving on: end the celebration
-    if (name === 'start' && phase !== state().phase) {
-      if (phase === 'idle') closeTo = 'minimized';
+    if (name === 'start' && phase !== session.state().phase) {
+      if (phase === 'idle') view.closeTo('minimized'); // a new session always starts on the branch
       closePanel(); // out of the way: time to study
     }
     updatePerch();
   });
   on('view', name => {
-    if (name === 'minimize') closeTo = 'minimized';
-    else if (name === 'hide') closeTo = 'hidden';
-    else return;
+    const size = { minimize: 'minimized', hide: 'hidden' }[name];
+    if (!size) return;
+    view.closeTo(size);
     closePanel();
-    updatePerch();
   });
   on('height', height => {
     if (!(height > 0)) return;
@@ -238,6 +236,7 @@ if (!app.requestSingleInstanceLock()) {
   app.disableHardwareAcceleration(); // two small pictures do not need the graphics card, and this saves about 80 MB of memory
   app.on('second-instance', () => { if (panel) openPanel(); });
   app.on('before-quit', beforeQuit);
+  Menu.setApplicationMenu(null); // Electron's own menu is invisible here, but its shortcuts (reload, zoom) would still work
   app.whenReady().then(() => {
     look = 'asleep';
     tray = new Tray(trayIcon());
@@ -251,7 +250,9 @@ if (!app.requestSingleInstanceLock()) {
     createPanel();
     createPerch();
     listenToWindows();
-    powerMonitor.on('suspend', () => { session.act('sleep', clock()); updatePerch(); });
+    const interrupt = name => { announce(session.act(name, clock())); publish(); };
+    powerMonitor.on('suspend', () => interrupt('sleep'));
+    powerMonitor.on('lock-screen', () => interrupt('pause')); // you left your desk. A break simply goes on
     // The scaling or resolution changed, or a screen was plugged in or removed.
     for (const change of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(change, () => {
       if (quitting) return;
@@ -259,11 +260,7 @@ if (!app.requestSingleInstanceLock()) {
       placePerch();
       if (panel.isVisible()) placePanel();
     });
-    setInterval(() => {
-      if (quitting) return;
-      announce(session.tick(clock()));
-      publish();
-    }, 250);
+    setInterval(publish, 250);
     setInterval(() => { if (!quitting && (perched || near)) watchMouse(); }, 100);
   });
 }

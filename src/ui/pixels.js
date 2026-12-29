@@ -32,10 +32,11 @@
   const FLASK = ['.gggg.', '.gwwg.', '.gwwg.', '.gnng.', 'gnnnng', 'gnnnng', 'gggggg'];
   const PROP_COLORS = { ...COLORS, g: '#3b4160', n: '#7ee787', a: '#c9cede' };
   // What Owlet holds while you study, chosen from the subject you type.
+  // \b: only at the start of a word, so that "aftermath" is not math and "barcode" is not code.
   const SUBJECTS = [
-    ['calculator', /math|algebra|calcul|geometr|statisti|account|financ/i],
-    ['laptop', /program|cod(e|ing)|computer|python|java|web|software|algorithm/i],
-    ['flask', /chem|biolog|physic|scien|medic|anatom/i],
+    ['calculator', /\b(math|account|financ)|algebra|calcul|geometr|statisti/i],
+    ['laptop', /\b(cod(e|ing)|web)|program|computer|python|java|software|algorithm/i],
+    ['flask', /\b(chem|medic|anatom)|chemi|biolog|physics|scien/i],
   ];
   const propFor = subject => (SUBJECTS.find(([, words]) => words.test(subject)) || ['book'])[0];
   function prop(name, x, y, f) {

@@ -20,6 +20,7 @@ The panel opens, and a small grey owl appears next to the clock. Windows often h
 - **Start** a session, and the owl moves to a branch at the right edge of your screen. Clicks pass through it, and it fades when the mouse comes near.
 - Every **25 minutes** of focus earns a book. **Stopwatch** counts up until you stop; **Pomodoro** adds a 5 minute break after each round.
 - **Hide in tray** (the x at the top right of the panel) removes the branch. The timer keeps running.
+- **Locking the PC** or letting it sleep pauses the timer. Press **resume** when you are back.
 - **Nothing is saved:** quitting clears your sessions, so Owlet asks first.
 
 ## Run from source
@@ -37,10 +38,11 @@ To try it out quickly, `npm run fast` makes time run 25 times faster, so a 25 mi
 
 ```
 npm test
+npm run test:app
 npm run dist
 ```
 
-`npm run dist` makes the installer in the `dist` folder.
+`npm test` checks the rules and drawings, and `npm run test:app` opens the real app for a few seconds. `npm run dist` makes the installer in the `dist` folder.
 
 The documents in `docs/` describe what Owlet does, how it is built and what comes next.
 

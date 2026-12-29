@@ -20,7 +20,8 @@ function setup() {
       return events;
     },
     jump(ms) { now += ms; return session.tick(now); },
-    get state() { return session.state(now); },
+    wait(ms) { now += ms; }, // time passes, but the app has not noticed yet
+    get state() { return session.state(); },
   };
 }
 
@@ -131,6 +132,18 @@ test('sleep during a break ends the break', () => {
   s.act('setMode', 'pomodoro'); s.act('start'); s.pass(27 * MIN);
   assert.deepEqual(s.jump(60 * MIN), []);
   assert.equal(s.state.phase, 'waiting'); assert.equal(s.state.totalMs, 25 * MIN);
+});
+
+test('after waking up, sleep never shows, not even before the first tick', () => {
+  for (const mode of ['stopwatch', 'pomodoro']) {
+    for (const minutes of [10, 27]) { // 27: in a Pomodoro, this is the break
+      const s = setup();
+      s.act('setMode', mode); s.act('start'); s.pass(minutes * MIN);
+      const before = s.state;
+      s.wait(8 * 60 * MIN);
+      assert.deepEqual(s.state, before);
+    }
+  }
 });
 
 test('sleep while already paused changes nothing', () => {

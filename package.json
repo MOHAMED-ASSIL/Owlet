@@ -1,7 +1,7 @@
 {
   "name": "owlet",
   "productName": "Owlet",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A tiny pixel owl that sits on a branch at the edge of your screen and studies with you.",
   "license": "MIT",
   "private": true,
@@ -10,6 +10,7 @@
     "start": "electron .",
     "fast": "electron . --fast",
     "test": "node --test",
+    "test:app": "electron scripts/check-app.js",
     "dist": "node scripts/icon.js && electron-builder --win --publish never"
   },
   "devDependencies": {

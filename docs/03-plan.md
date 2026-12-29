@@ -69,6 +69,7 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 - [x] Measure memory use and installer size
 - [x] Review the code and finish the README, including how to pin the icon
 - [x] Run the full checks on the packaged app
+- [x] Version 1.0.2, after a full review: pause when the PC is locked, tested window rules, a start test, and small fixes
 - [ ] Install it and use it for a real study session
 
 **Check:** Owlet installs, opens from its shortcut and works without the project folder.
@@ -77,7 +78,8 @@ The first version, an owl on the taskbar with buttons, was built and then replac
 
 Starts only after you have used Owlet yourself and are happy with it.
 
-- [ ] Choose the public name and repository name
+- [x] Choose the public name: Owlet
+- [ ] Choose the repository name
 - [ ] Write the public README: pictures, download, install, use, uninstall, the Windows warning, running from source
 - [x] Add the MIT license
 - [ ] Add the GitHub workflow: tests, a start test and the setup file build

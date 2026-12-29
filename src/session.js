@@ -77,9 +77,10 @@ function createSession() {
     return events;
   }
 
-  function state(now) {
-    const focus = focusMs(now);
-    const left = (phase === 'break' ? BREAK : ROUND) - (phase === 'waiting' ? 0 : inPhase(now));
+  // The state at the last tick or action. Time that was not checked yet may turn out to be sleep, so it never shows.
+  function state() {
+    const focus = focusMs(lastTick);
+    const left = (phase === 'break' ? BREAK : ROUND) - (phase === 'waiting' ? 0 : inPhase(lastTick));
     const countsDown = phase === 'break' || mode === 'pomodoro';
     return {
       mode,

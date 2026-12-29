@@ -43,7 +43,8 @@ Main process                              Renderers (one per window)
 | File | Job |
 |---|---|
 | `session.js` | All timer rules: modes, start, pause, stop, rounds, totals. Receives the current time as input, so tests can simulate hours instantly. |
-| `main.js` | Tray icon, both windows and which one is showing, notifications, quit confirmation, sleep detection. |
+| `view.js` | The rules for which of its three sizes the owl has. No Electron, so they can be tested. |
+| `main.js` | Tray icon, both windows, notifications, quit confirmation, noticing sleep and a locked PC. |
 | `platform.js` | Window positions and other Windows-specific details, kept apart so other systems could be added later. |
 | `preload.js` | Exposes a few safe functions to the two windows. |
 | `panel.html/.css/.js` | The panel (Owlet opened). |
@@ -64,8 +65,12 @@ session.js
   earlier:   focus time from earlier Pomodoros of this session
   sessions:  [ { subject, focusMs } ]   finished sessions
 
-main.js
+view.js
+  open:       the panel is showing
   closeTo:    'minimized' | 'hidden'    where the owl goes when the panel closes
+  closedAt:   when the panel last closed
+
+main.js
   perched:    the branch is showing
   near:       the mouse is close to the branch
   cheerUntil: when the celebration ends
@@ -85,6 +90,8 @@ Pause and Resume work during focus. A break can only be skipped.
 - **Time is measured, not counted.** We compare readings of a steady internal clock that ignores changes to the computer's time, instead of adding one every second, because one-second timers drift.
 - **Noticing sleep:** Windows announces it, and as a safety net, a gap of more than 30 seconds between two updates also counts as sleep.
 - **Sleep:** when the computer sleeps during focus, the timer pauses and stays paused until you press Resume. If it sleeps during a break, the break is over when it wakes.
+- **Locking the PC** (Win+L) pauses focus, because you left your desk. A break goes on, because that is what breaks are for.
+- **Only checked time is shown.** The state always describes the last update, so time that turns out to be sleep never appears on screen.
 - **Pomodoro sessions:** several focus periods belong to one session until you press Stop. Stop also works while waiting for the next period.
 - **Mode** can only be changed when no session is active.
 - **Rounds belong to a session.** Every session starts with an empty bar, so the bar, the Pomodoro and the celebration always agree.
@@ -125,7 +132,7 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
   | Hidden | Tray icon only | Press Hide in tray; Minimize brings the owl back |
 
   Clicking outside returns to the last choice, minimized or hidden. Without a session, only the tray icon and panel are used.
-- **Props:** chosen by simple keyword matching on the subject. English keywords for now.
+- **Props:** chosen by simple keyword matching on the subject. Short keywords only count at the start of a word, so "aftermath" is not math. English keywords for now.
 - **Motion:** about three frames per second (six while paused or celebrating), only while the panel or Owlet is visible. Off if animations are disabled in Windows settings.
 
 ## 8. Folder structure
@@ -135,10 +142,10 @@ owlet/
   package.json  package-lock.json  README.md  LICENSE  .gitignore  .gitattributes
   docs/         requirements, design, plan
   design/       branch-mockup.html
-  src/          main.js  preload.js  session.js  platform.js
+  src/          main.js  preload.js  session.js  view.js  platform.js
   src/ui/       panel.html  panel.css  panel.js  perch.html  perch.css  perch.js  branch.js  pixels.js  format.js
-  scripts/      icon.js (draws the app icon from the tray icon's pixels)
-  test/         session, format, platform, pixels and branch tests
+  scripts/      icon.js (draws the app icon from the tray icon's pixels), check-app.js (tests the real app)
+  test/         session, view, format, platform, pixels and branch tests
   dist/         the finished installer, made by `npm run dist` (not in git)
 
 Added when publishing: .github/workflows/ (tests and release builds)
@@ -174,6 +181,6 @@ There is no `.env` file because the app has no secrets or machine-specific value
 
 ## 12. Testing
 
-- **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, words and notifications, window positions and the pixel drawings.
-- **Automatic start test:** GitHub starts the real app on Windows and checks that a session can run.
+- **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, which size the owl has, words and notifications, window positions and the pixel drawings.
+- **Start test:** `npm run test:app` starts the real app with its own profile and goes through a session: start, lock the PC, resume, hide, and quit. GitHub will run it too.
 - **By hand:** tray clicks, window positions, Owlet above maximized and full-screen apps, clicks passing through and fading, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.
