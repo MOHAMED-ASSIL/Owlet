@@ -54,7 +54,9 @@
     let p = [];
     if (mood === 'cheer') y -= hop(f);
     p.push(...stamp(OWL, x, y));
-    if (mood === 'cheer') p.push(...box(x, y + 7, 2, 4, COLORS['#']), ...box(x + 18, y + 7, 2, 4, COLORS['#']), ...box(x + 1, y + 10, 2, 2, COLORS['#']), ...box(x + 17, y + 10, 2, 2, COLORS['#']));
+    if (mood === 'cheer') { // wings up
+      for (const [wx, wy, h] of [[0, 7, 4], [18, 7, 4], [1, 10, 2], [17, 10, 2]]) p.push(...box(x + wx, y + wy, 2, h, COLORS['#']));
+    }
     for (const ex of EYES) {
       const X = x + ex, Y = y + 5, blink = mood === 'focus' && f % 12 === 11;
       if (mood === 'asleep' || blink) p.push(...box(X, Y, 4, 4, COLORS['#']), ...box(ex === 5 ? X : X + 1, Y + 2, 3, 1, COLORS.k));
@@ -75,8 +77,11 @@
   // --- A finished round, 16 frames (5.6 seconds): the new book drops in and the owl jumps for joy ---
   const DROP = [14, 8, 3, 0, 2, 0]; // how high the new book is, frame by frame
   const dropHeight = (mood, f) => (mood === 'cheer' ? DROP[Math.floor(f)] || 0 : 0);
-  const confetti = (f, w, h) => Array.from({ length: 14 }, (_, i) =>
-    [(i * 17 + 5 + Math.round(Math.sin(f / 2 + i))) % w, Math.floor(f * (1.6 + i % 3 * 0.5)) - (i * 7) % 14, SPINES[i % 5]]).filter(([, y]) => y >= 0 && y < h);
+  const confetti = (f, w, h) => Array.from({ length: 14 }, (_, i) => [
+    (i * 17 + 5 + Math.round(Math.sin(f / 2 + i))) % w,
+    Math.floor(f * (1.6 + i % 3 * 0.5)) - (i * 7) % 14,
+    SPINES[i % 5],
+  ]).filter(([, y]) => y >= 0 && y < h);
 
   // In the panel, a graduation cap lands on the owl and is thrown in the air at the end.
   const CAP = ['......kk......', '...kkkkkkkk...', 'kkkkkkkkkkkkkk', '...nnnnnnnn..y', '...nnnnnnnn..y'];
@@ -94,14 +99,18 @@
     const dawn = mood === 'break', sky = dawn ? DAWN : NIGHT;
     const p = [...box(0, 0, W, 10, sky[0]), ...box(0, 10, W, 9, sky[1]), ...box(0, 19, W, 15, sky[2])];
     if (dawn) {
-      p.push(...stamp(['..yyyy..', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', '.yyyyyy.', '..yyyy..'], 9, Math.max(11, 20 - Math.floor(f / 3)), { y: '#ffe08a' }));
-      for (const [x, y, w] of [[2, 6, 9], [30, 4, 7], [50, 12, 10]]) p.push(...box(x + Math.floor(f / 12) % 6, y, w, 1, '#f3b9a8'), ...box(x + 2 + Math.floor(f / 12) % 6, y - 1, w - 4, 1, '#f3b9a8'));
+      const sun = ['..yyyy..', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', 'yyyyyyyy', '.yyyyyy.', '..yyyy..'];
+      p.push(...stamp(sun, 9, Math.max(11, 20 - Math.floor(f / 3)), { y: '#ffe08a' }));
+      const drift = Math.floor(f / 12) % 6; // clouds
+      for (const [x, y, w] of [[2, 6, 9], [30, 4, 7], [50, 12, 10]])
+        p.push(...box(x + drift, y, w, 1, '#f3b9a8'), ...box(x + 2 + drift, y - 1, w - 4, 1, '#f3b9a8'));
     } else {
       STARS.forEach(([x, y], i) => p.push([x, y, (f + i * 3) % 14 < 2 ? '#4a5f94' : '#dfe7ff']));
       const mx = Math.round(3 + progress * 43), my = Math.round(8 - Math.sin(progress * Math.PI) * 6); // stops before the window buttons
       p.push(...stamp(['.yyyy.', 'yyyyyy', 'yyoyyy', 'yyyyoy', 'yyyyyy', '.yyyy.'], mx, my, { y: '#ffe9a8', o: '#eacb78' }));
       const s = f % 80 - 40; // now and then, a shooting star
-      if (mood === 'focus' && s >= 0 && s < 5) for (let i = 0; i < 4; i++) p.push([10 + s * 4 - i, 5 + s - Math.floor(i / 2), i ? '#8fa6dc' : '#ffffff']);
+      if (mood === 'focus' && s >= 0 && s < 5)
+        for (let i = 0; i < 4; i++) p.push([10 + s * 4 - i, 5 + s - Math.floor(i / 2), i ? '#8fa6dc' : '#ffffff']);
     }
     for (let x = 0; x < W; x++) {
       const top = Math.round(24 + Math.sin(x / 7) * 2 + Math.sin(x / 3.1 + 1));
@@ -112,7 +121,8 @@
     if (mood === 'cheer') p.push(...confetti(f, W, GROUND));
     const count = Math.min(rounds, 16);
     for (let i = 0; i < count; i++) {
-      const left = i >= 8, n = i % 8, x = (left ? 7 : 51) + [0, 1, 0, 2, 1][i % 5], y = GROUND - 2 - n * 2 - (i === rounds - 1 ? dropHeight(mood, f) : 0);
+      const left = i >= 8, n = i % 8, x = (left ? 7 : 51) + [0, 1, 0, 2, 1][i % 5];
+      const y = GROUND - 2 - n * 2 - (i === rounds - 1 ? dropHeight(mood, f) : 0);
       p.push(...box(x, y, 12, 2, SPINES[i % 5]), ...box(x + 10, y, 2, 1, '#fff1d6'), ...box(x + 2, y, 1, 2, '#ffffff'));
     }
     p.push(...owl(mood, 26, GROUND - 17, f, holding));
@@ -125,7 +135,8 @@
     3: ['###', '..#', '.##', '..#', '###'], 4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '###', '..#', '###'],
     6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '..#', '.#.', '.#.'], 8: ['###', '#.#', '###', '#.#', '###'],
     9: ['###', '#.#', '###', '..#', '###'], ':': ['.', '#', '.', '#', '.'], O: ['###', '#.#', '#.#', '#.#', '###'],
-    W: ['#...#', '#...#', '#.#.#', '#.#.#', '.#.#.'], L: ['#..', '#..', '#..', '#..', '###'], E: ['###', '#..', '##.', '#..', '###'], T: ['###', '.#.', '.#.', '.#.', '.#.'] };
+    W: ['#...#', '#...#', '#.#.#', '#.#.#', '.#.#.'], L: ['#..', '#..', '#..', '#..', '###'],
+    E: ['###', '#..', '##.', '#..', '###'], T: ['###', '.#.', '.#.', '.#.', '.#.'] };
   function text(str, color) {
     let x = 0; const p = [];
     for (const ch of str) { p.push(...stamp(GLYPHS[ch], x, 0, { '#': color })); x += GLYPHS[ch][0].length + 1; }

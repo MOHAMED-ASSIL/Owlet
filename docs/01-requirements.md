@@ -1,10 +1,10 @@
 # Owlet: Requirements
 
-Status: **final 2026-12-22**, final design agreed the same day
+Status: **final**, last updated 2026-12-29
 
 ## 1. Problem
 
-Starting to study is hard, and it is easy to lose track of how long you really studied. Most trackers are heavy: accounts, dashboards, settings. We want something tiny and fun that is one click away and makes study time visible.
+Starting to study is hard, and it is easy to lose track of how long you really studied. Most trackers are heavy: accounts, dashboards, settings. Owlet should be tiny and fun: one click away, and it makes study time visible.
 
 ## 2. Concept
 

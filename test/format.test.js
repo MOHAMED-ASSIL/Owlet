@@ -32,7 +32,10 @@ test('the hint fits the moment and the panel', () => {
   assert.equal(at({}), '25 min to the next book');
   assert.equal(at({ progress: 0.5 }), '13 min to the next book');
   assert.equal(at({ progress: 0.999 }), 'almost there: 1 min to the next book');
-  const all = [at({}), at({ progress: 0.9 }), at({ paused: true }), at({ cheering: true, rounds: 1 }), at({ phase: 'idle' }), at({ phase: 'idle', sessions: [{}] }), at({ phase: 'break' }), at({ phase: 'waiting' })];
+  const all = [
+    {}, { progress: 0.9 }, { paused: true }, { cheering: true, rounds: 1 },
+    { phase: 'idle' }, { phase: 'idle', sessions: [{}] }, { phase: 'break' }, { phase: 'waiting' },
+  ].map(at);
   assert.equal(new Set(all).size, all.length);
   for (const text of all) assert.ok(text.length <= 36, text);
 });

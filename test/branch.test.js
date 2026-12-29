@@ -66,8 +66,13 @@ test('the story of a pause repeats without a jump', () => {
 });
 
 test('without books the squirrel leaves disappointed and the owl sleeps on', () => {
-  const colors = (rounds, f, left, right, top, bottom) => new Set([...picture(draw({ mood: 'asleep', rounds, f }))]
-    .filter(([place]) => { const [x, y] = place.split(',').map(Number); return x >= left && x <= right && y >= top && y <= bottom; }).map(([, color]) => color));
+  const colors = (rounds, f, left, right, top, bottom) => {
+    const inArea = ([place]) => {
+      const [x, y] = place.split(',').map(Number);
+      return x >= left && x <= right && y >= top && y <= bottom;
+    };
+    return new Set([...picture(draw({ mood: 'asleep', rounds, f }))].filter(inArea).map(([, color]) => color));
+  };
   const eyes = (rounds, f) => colors(rounds, f, 38, 52, 30, 33).has('#fff1d6');
   assert.ok(eyes(1, 36)); // with a book, the owl wakes up
   for (let f = 0; f < branch.LOOP; f++) {
@@ -78,7 +83,9 @@ test('without books the squirrel leaves disappointed and the owl sleeps on', () 
 });
 
 test('a new book drops in and lands with the others', () => {
-  const top = f => Math.min(...draw({ mood: 'cheer', rounds: 1, f }).filter(([x, , color]) => x >= 2 && x <= 4 && color === '#ffffff').map(([, y]) => y));
+  const top = f => Math.min(...draw({ mood: 'cheer', rounds: 1, f })
+    .filter(([x, , color]) => x >= 2 && x <= 4 && color === '#ffffff')
+    .map(([, y]) => y));
   assert.ok(top(1) < top(3));
   assert.equal(top(9), top(5));
 });
@@ -91,7 +98,8 @@ test('the squirrel comes back in disguise', () => {
 
 test('the branch and the panel each have their own story', () => {
   const colors = pixels => new Set(picture(pixels).values());
-  const panel = options => colors(art.scene({ mood: 'focus', progress: 0.5, rounds: 1, f: 8, holding: 'book', ...options })), outside = options => colors(draw({ rounds: 1, f: 8, ...options }));
+  const panel = options => colors(art.scene({ mood: 'focus', progress: 0.5, rounds: 1, f: 8, holding: 'book', ...options }));
+  const outside = options => colors(draw({ rounds: 1, f: 8, ...options }));
   const fur = '#d9713f', cloth = '#ffd98a', cap = '#3d5196';
   assert.ok(outside({ mood: 'asleep', f: 22 }).has(fur) && outside({ mood: 'asleep' }).has(cloth));
   for (let f = 0; f < branch.LOOP; f++) assert.ok(!panel({ mood: 'asleep', f }).has(fur));

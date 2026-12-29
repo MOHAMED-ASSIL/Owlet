@@ -21,8 +21,11 @@ test('the scene stays inside its canvas in every mood', () => {
 });
 
 test('the subject decides what Owlet holds', () => {
-  const cases = { Math: 'calculator', 'PYTHON basics': 'laptop', Biology: 'flask', History: 'book', '': 'book',
-    'Chem 101': 'flask', Biochemistry: 'flask', Astrophysics: 'flask', 'Computer science': 'laptop', 'Web design': 'laptop', Precalculus: 'calculator',
-    'Aftermath of WW2': 'book', 'Physical education': 'book', 'Encoding memory': 'book' };
-  for (const [subject, prop] of Object.entries(cases)) assert.equal(art.propFor(subject), prop);
+  const cases = {
+    calculator: ['Math', 'Precalculus'],
+    laptop: ['PYTHON basics', 'Computer science', 'Web design'],
+    flask: ['Biology', 'Chem 101', 'Biochemistry', 'Astrophysics'],
+    book: ['', 'History', 'Aftermath of WW2', 'Physical education', 'Encoding memory'],
+  };
+  for (const [prop, subjects] of Object.entries(cases)) for (const subject of subjects) assert.equal(art.propFor(subject), prop, subject);
 });

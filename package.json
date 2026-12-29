@@ -6,6 +6,9 @@
   "license": "MIT",
   "private": true,
   "main": "src/main.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "electron .",
     "fast": "electron . --fast",

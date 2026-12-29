@@ -1,6 +1,6 @@
 # Owlet: System Design
 
-Status: **final 2026-12-22**, final design agreed the same day
+Status: **final**, last updated 2026-12-29
 Based on: `01-requirements.md`
 
 ## 1. Technology
@@ -28,10 +28,12 @@ Electron apps have two sides: a **main process** that talks to Windows, and a **
 Main process                              Renderers (one per window)
 +-------------------------------+         +----------------------+
 | main.js                       |  state  | panel.js: the panel  |
-|  tray, window, notifications  | ------> | perch.js: the branch |
+|  tray, windows, notifications | ------> | perch.js: the branch |
 |        |                      |         | pixels.js: drawings  |
 |  session.js                   | <------ |                      |
 |  timer rules, no Electron     | actions |                      |
+|  view.js                      |         |                      |
+|  open, minimized or hidden    |         |                      |
 +-------------------------------+         +----------------------+
                      preload.js: the only bridge
 ```
@@ -87,7 +89,7 @@ idle --Start--> focus --Stop--> idle (session added to the list)
 Pause and Resume work during focus. A break can only be skipped.
 ```
 
-- **Time is measured, not counted.** We compare readings of a steady internal clock that ignores changes to the computer's time, instead of adding one every second, because one-second timers drift.
+- **Time is measured, not counted.** The app compares readings of a steady internal clock that ignores changes to the computer's time, instead of adding one every second, because one-second timers drift.
 - **Noticing sleep:** Windows announces it, and as a safety net, a gap of more than 30 seconds between two updates also counts as sleep.
 - **Sleep:** when the computer sleeps during focus, the timer pauses and stays paused until you press Resume. If it sleeps during a break, the break is over when it wakes.
 - **Locking the PC** (Win+L) pauses focus, because you left your desk. A break goes on, because that is what breaks are for.
@@ -122,7 +124,7 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 - **Round finished:** a simple celebration of 5.6 seconds. In both places Owlet jumps, a little confetti falls and the new book drops in and bounces, and the sign or the bar turns gold. On the branch the squirrel runs in as a friend: they high five, dance to the music in Owlet's headphones, and it runs home. In the panel, Owlet gets a graduation cap and throws it away at the end. A crown and fireworks were tried and were too much.
 - **One celebration clock:** the main process decides when a celebration starts and ends, so both windows and the tray always agree.
 - **While studying,** movement stays small and slow.
-- **Style:** the first flat pixel version. Realistic, smooth cartoon and shaded pixel versions were tried and rejected, so do not restyle the owl without a good reason.
+- **Style:** the first flat pixel version. Realistic, smooth cartoon and shaded pixel versions were tried and rejected, so the flat version stays.
 - There is one Owlet in three sizes:
 
   | Size | What you see | How to get there |
@@ -140,6 +142,7 @@ The branch is designed in `design/branch-mockup.html`: open it in a browser to t
 ```
 owlet/
   package.json  package-lock.json  README.md  LICENSE  .gitignore  .gitattributes
+  .github/      workflows/build.yml (tests, installer and releases)
   docs/         requirements, design, plan
   design/       branch-mockup.html
   src/          main.js  preload.js  session.js  view.js  platform.js
@@ -147,8 +150,6 @@ owlet/
   scripts/      icon.js (draws the app icon from the tray icon's pixels), check-app.js (tests the real app)
   test/         session, view, format, platform, pixels and branch tests
   dist/         the finished installer, made by `npm run dist` (not in git)
-
-Added when publishing: .github/workflows/ (tests and release builds)
 ```
 
 There is no `.env` file because the app has no secrets or machine-specific values.
@@ -158,7 +159,7 @@ There is no `.env` file because the app has no secrets or machine-specific value
 - Both windows run isolated, without access to files or Node.
 - Their content policy blocks all network requests, and there is no update check.
 - Subject names are inserted as plain text, never as HTML.
-- We save no study data. Electron itself keeps some technical cache files in the user's app data folder.
+- No study data is saved. Electron itself keeps some technical cache files in the user's app data folder.
 
 ## 10. Other decisions
 
@@ -174,7 +175,7 @@ There is no `.env` file because the app has no secrets or machine-specific value
 ## 11. Sharing on GitHub
 
 - **For users:** each version is a GitHub Release with one setup file.
-- **Built by GitHub, not by a personal PC:** a workflow runs the tests on every change and builds the setup file for each version. The result does not depend on anyone's machine.
+- **Built by GitHub, not by a personal PC:** `.github/workflows/build.yml` runs the tests and builds the setup file on every change. Pushing a tag such as `v1.0.2` also prepares a draft release with the setup file, to check and publish by hand.
 - **For developers:** Node is the only thing to install. Exact dependency versions are locked in `package-lock.json`.
 - **License:** MIT, the usual simple choice that lets anyone use and change it.
 - **macOS and Linux:** not in version 1. Electron supports them, so they remain possible later.
@@ -182,5 +183,5 @@ There is no `.env` file because the app has no secrets or machine-specific value
 ## 12. Testing
 
 - **Automated:** timer rules (pause, Pomodoro changes, sleep, totals), round counts, which size the owl has, words and notifications, window positions and the pixel drawings.
-- **Start test:** `npm run test:app` starts the real app with its own profile and goes through a session: start, lock the PC, resume, hide, and quit. GitHub will run it too.
+- **Start test:** `npm run test:app` starts the real app with its own profile and goes through a session: start, lock the PC, resume, hide, and quit. GitHub runs it too.
 - **By hand:** tray clicks, window positions, Owlet above maximized and full-screen apps, clicks passing through and fading, notifications, sleep and wake, installer. Repeat the positions at 100%, 125% and 150% scaling.

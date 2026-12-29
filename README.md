@@ -6,7 +6,7 @@ A tiny pixel owl that sits on a branch at the edge of your screen and studies wi
 
 ## Install
 
-Open the `Owlet-Setup` file. It needs no administrator rights, and Owlet opens when it finishes. After that, open it from the Start menu.
+Download the `Owlet-Setup` file from the [latest release](../../releases/latest) and open it. It needs no administrator rights, and Owlet opens when it finishes. After that, open it from the Start menu.
 
 Windows may show a blue "Windows protected your PC" message, because the installer is not signed (that costs money). Choose **More info**, then **Run anyway**, only if you got the file from this project.
 
@@ -44,7 +44,20 @@ npm run dist
 
 `npm test` checks the rules and drawings, and `npm run test:app` opens the real app for a few seconds. `npm run dist` makes the installer in the `dist` folder.
 
-The documents in `docs/` describe what Owlet does, how it is built and what comes next.
+## How it works
+
+Owlet is an [Electron](https://www.electronjs.org) app in plain JavaScript, with no other libraries at run time.
+
+- `src/session.js` holds all timer rules, without Electron and without a real clock, so the tests can simulate hours in an instant.
+- `src/view.js` decides whether the owl is in the panel, on its branch or only in the tray.
+- `src/main.js` connects both to Windows. It owns the one timer, and the two windows only show its state.
+- `src/ui/` draws everything pixel by pixel in code: the owl, the squirrel, the digits and even the tray icon.
+
+The thinking behind it is in `docs/`: [requirements](docs/01-requirements.md), [design](docs/02-design.md) and [plan](docs/03-plan.md).
+
+## Name
+
+This project is not related to the Owlet baby monitor company.
 
 ## License
 

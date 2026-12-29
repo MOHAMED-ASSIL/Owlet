@@ -98,4 +98,4 @@ function createSession() {
   return { tick, act, state };
 }
 
-module.exports = { createSession, ROUND, BREAK };
+module.exports = { createSession };

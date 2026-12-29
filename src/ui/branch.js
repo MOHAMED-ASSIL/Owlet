@@ -21,7 +21,8 @@
     const p = [];
     for (let x = 1; x < W; x++) p.push([x, TOP, WOOD[0]], ...box(x, TOP + 1, 1, x < 8 ? 1 : x < 58 ? 2 : 3, WOOD[1])); // thinner at the tip
     for (const [x, w] of [[11, 6], [24, 4], [36, 8], [52, 5]]) p.push(...box(x, TOP + 1, w, 1, WOOD[2]));
-    p.push(...box(63, TOP - 2, 5, 2, WOOD[0]), ...box(65, TOP - 4, 3, 2, WOOD[0]), ...box(64, TOP + 4, 4, 2, WOOD[1]), ...box(66, TOP + 6, 2, 2, WOOD[2]));
+    p.push(...box(63, TOP - 2, 5, 2, WOOD[0]), ...box(65, TOP - 4, 3, 2, WOOD[0]),
+      ...box(64, TOP + 4, 4, 2, WOOD[1]), ...box(66, TOP + 6, 2, 2, WOOD[2]));
     return outlined(p);
   }
 
@@ -51,7 +52,9 @@
 
   // --- Paused: the owl sleeps in a hammock, and a squirrel comes looking for books. ---
   // The squirrel, 14x10, looking left.
-  const SQUIRREL = ['........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..', '..coooootttt..', '..occooooott..', '..oocooooo....'];
+  const SQUIRREL = [
+    '........tttt..', '..o.....tlltt.', '.ooo....ttllt.', 'okooo....ttlt.', 'ooooo....ttlt.', '.ccoooo.ttlt..',
+    '..coooootttt..', '..occooooott..', '..oocooooo....'];
   const MASK = 'mkwmmm.m.ttlt.', STAND = '..oo..ooo.....', STEP = '...oo.oo......';
   const FUR = { o: '#d9713f', t: '#a84e2c', l: '#f0a06a', c: '#fff1d6', k: '#17171c', w: '#ffffff', m: '#4aa8ff' };
   function squirrel(x, y, { right, step, mask }) {
@@ -114,7 +117,8 @@
     const p = squirrel(x, TOP - 10, { right, step: walking && Math.floor(f * 2) % 2, mask: disguised(f, count) });
     if (book) {
       const bx = right ? x + 12 : x - 6;
-      p.push(...box(bx, TOP - 6, 8, 2, art.SPINES[(count - 1) % 5]), ...box(bx + 6, TOP - 6, 2, 1, '#fff1d6'), ...box(bx + 2, TOP - 6, 1, 2, '#ffffff'));
+      p.push(...box(bx, TOP - 6, 8, 2, art.SPINES[(count - 1) % 5]),
+        ...box(bx + 6, TOP - 6, 2, 1, '#fff1d6'), ...box(bx + 2, TOP - 6, 1, 2, '#ffffff'));
     }
     const head = x + (right ? 11 : 2);
     if (says === '!') return [...outlined(p), ...outlined(stamp(['r', 'r', 'r', '.', 'r'], head, TOP - 17, { r: '#ff6b6b' }))];
@@ -137,7 +141,8 @@
     if (f < 2 || f >= 16) return p;
     const x = f < 5 ? between(f, 2, 4.5, 70, FRIEND_X) : f < 13 ? FRIEND_X + sway : between(f, 13, 15.5, FRIEND_X, 70);
     const running = f < 5 || f >= 13, up = running ? 0 : art.hop(dancing ? f + 1 : f); // together for the high five, in turns while dancing
-    p.push(...outlined(squirrel(x, TOP - 10 - up, { right: f >= 13 || (dancing && Math.floor(f) % 4 === 3), step: running && Math.floor(f * 2) % 2 })));
+    const right = f >= 13 || (dancing && Math.floor(f) % 4 === 3);
+    p.push(...outlined(squirrel(x, TOP - 10 - up, { right, step: running && Math.floor(f * 2) % 2 })));
     if (f >= 5 && f < 7) p.push(...outlined(stamp(['..y..', '.yyy.', 'yywyy', '.yyy.', '..y..'], 53, TOP - 15, { y: '#ffc53d', w: '#ffffff' })));
     if (dancing) for (const [nx, start] of [[29, 7], [60, 8.5], [27, 10]]) { // music from the headphones
       const t = f - start;
@@ -149,7 +154,9 @@
   // Now and then, while studying, a leaf falls.
   function fallingLeaf(f) {
     const t = f % 100 - 60;
-    return t < 0 || t > 20 ? [] : outlined([[60 + Math.round(Math.sin(t / 2) * 2), TOP + 6 + t, '#7ed07f'], [61 + Math.round(Math.sin(t / 2) * 2), TOP + 6 + t, '#3f9a5a']]);
+    if (t < 0 || t > 20) return [];
+    const x = 60 + Math.round(Math.sin(t / 2) * 2), y = TOP + 6 + t;
+    return outlined([[x, y, '#7ed07f'], [x + 1, y, '#3f9a5a']]);
   }
 
   // f: frame number, 0 when the mood began. Half frames are allowed: they make the squirrel move smoothly.

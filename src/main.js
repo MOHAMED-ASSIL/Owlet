@@ -50,7 +50,14 @@ function createWindow(page, options, webPreferences = {}) {
     skipTaskbar: true,
     alwaysOnTop: true,
     ...options,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), partition: 'owlet', sandbox: true, contextIsolation: true, nodeIntegration: false, ...webPreferences },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      partition: 'owlet',
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      ...webPreferences,
+    },
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', event => event.preventDefault());
@@ -74,7 +81,8 @@ function createPanel() {
 }
 
 function createPerch() {
-  perch = createWindow('perch.html', { transparent: true, backgroundColor: '#00000000', hasShadow: false, focusable: false }, { backgroundThrottling: false });
+  const options = { transparent: true, backgroundColor: '#00000000', hasShadow: false, focusable: false };
+  perch = createWindow('perch.html', options, { backgroundThrottling: false });
   perch.setAlwaysOnTop(true, 'screen-saver'); // the highest level, to stay above maximized windows
   perch.setIgnoreMouseEvents(true); // only for looking: every click reaches the window behind
   placePerch();
